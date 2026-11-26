@@ -1,7 +1,7 @@
 #ifndef SCENE_OBJECTS_H
 #define SCENE_OBJECTS_H
 
-#include "types.h"
+#include "ecs-types.h"
 
 typedef struct AppState AppState;
 typedef struct RenderState RenderState;
@@ -18,9 +18,19 @@ void scene_createObject(AppState *app, ObjData* obj,vec3 position,vec3 scale,vec
 /**
  * @brief Create a light
  * Create a light source in the scene.
+ * @param LightType - SPOT - DIRECTIONAL - POINT
  * @return int - Entity id
  */
-int scene_createLight(RenderState *renderState, AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation,vec3 direction,LightType type);
+int scene_createLight(
+  RenderState *renderState, 
+  AppState *app, 
+  Material material,
+  vec3 position,
+  vec3 scale,
+  vec3 rotation,
+  vec3 direction,
+  LightType type
+);
 
 /**
  * @brief Create a Cube

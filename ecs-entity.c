@@ -36,4 +36,5 @@ void deleteEntity(Entity* entity){
     entity->pointComponent->active = 0;
     entity->boundingBoxComponent->active = 0;
     entity->helperComponent->active = 0;
+    entity->inspectorComponent->active = 0;
 }

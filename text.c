@@ -1,6 +1,6 @@
 #include "render.h"
 #include "text.h"
-#include "types.h"
+#include "ecs-types.h"
 #include "utils.h"
 #include "app.h"
 #include "fh-sdl.h"

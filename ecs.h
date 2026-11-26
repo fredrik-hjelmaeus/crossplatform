@@ -4,7 +4,7 @@
 typedef struct AppState AppState;
 
 #include <stddef.h>
-#include "types.h"
+#include "ecs-types.h"
 //#include "event-system.h"
 
 // Max entities constant
@@ -35,6 +35,7 @@ void initializeLineComponent(LineComponent* lineComponent);
 void initializePointComponent(PointComponent* pointComponent);
 void initializeBoundingBoxComponent(BoundingBoxComponent* boundingBoxComponent);
 void initializeHelperComponent(HelperComponent* helperComponent);
+void initializeInspectorComponent(InspectorComponent* inspectorComponent);
 
 void initializeMatrix4(float (*matrix)[4][4]);
 

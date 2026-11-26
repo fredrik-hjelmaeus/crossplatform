@@ -10,7 +10,7 @@ typedef struct AppState AppState;
 #include <stdlib.h>
 #include "linmath.h"
 #include "opengl_types.h"
-#include "types.h"
+#include "ecs-types.h"
 #include "geometry.h"
 #include "utils.h"
 

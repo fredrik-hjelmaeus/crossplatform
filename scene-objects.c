@@ -179,6 +179,9 @@ int scene_createLight(
         entityHelper->helperComponent->entityRefGeneration = entity->generation;
     }
     
+    entity->inspectorComponent->active = 1;
+    entity->inspectorComponent->shown = 1;
+
     return entity->id;
 }
 

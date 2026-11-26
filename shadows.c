@@ -1,7 +1,7 @@
 #include "render.h"
 #include "shadows.h"
 #include "linmath.h"
-#include "types.h"
+#include "ecs-types.h"
 #include "app.h"
 
 

@@ -27,6 +27,7 @@ void initECS(AppState *app){
     PointComponent* pointComponents = allocateComponentMemory(sizeof(PointComponent), "point");
     BoundingBoxComponent* boundingBoxComponents = allocateComponentMemory(sizeof(BoundingBoxComponent), "boundingBox");
     HelperComponent* helperComponents = allocateComponentMemory(sizeof(HelperComponent), "helper");
+    InspectorComponent* inspectorComponents = allocateComponentMemory(sizeof(InspectorComponent), "inspector");
 
     // Allocate memory for MAX_ENTITIES Entity structs
     Entity* entities = (Entity*)calloc(MAX_ENTITIES, sizeof(Entity));
@@ -66,6 +67,8 @@ void initECS(AppState *app){
         initializeBoundingBoxComponent(entities[i].boundingBoxComponent);
         entities[i].helperComponent = &helperComponents[i]; // TODO: remove
         initializeHelperComponent(entities[i].helperComponent);
+        entities[i].inspectorComponent = &inspectorComponents[i]; // TODO: remove
+        initializeInspectorComponent(entities[i].inspectorComponent);
     }
 
     app->entities = entities;
@@ -159,7 +162,6 @@ void initializeMaterialComponent(MaterialComponent* materialComponent){
     materialComponent->material_flags |= MATERIAL_SHININESSMAP_ENABLED;
     materialComponent->isPostProcessMaterial = false; //TODO: move to material_flags?
 }
-
 
 void initializeUIComponent(UIComponent* uiComponent){
     uiComponent->active = 0;
@@ -261,3 +263,10 @@ void initializeHelperComponent(HelperComponent *helperComponent)
     helperComponent->entityRefGeneration = 0;
     helperComponent->entityRefId = -1;
 }
+
+void initializeInspectorComponent(InspectorComponent *inspectorComponent)
+{
+    inspectorComponent->active = 0;
+    inspectorComponent->shown = 0;
+}
+

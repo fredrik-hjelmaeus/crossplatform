@@ -1,0 +1,165 @@
+#ifndef ECS_TYPES_H
+#define ECS_TYPES_H
+
+#include "types.h"
+
+typedef struct Entity Entity;
+
+enum Tag {
+    UNINITIALIZED = 0,
+    MODEL = 1,
+    BOUNDING_BOX = 2,
+    TEXT = 3,
+    LIGHT = 4,
+    HELPER = 5,
+};
+
+typedef struct TransformComponent {
+    bool active;
+    bool modelNeedsUpdate;
+    vec3 position;
+    vec3 rotation;
+    vec3 scale;
+    mat4x4 transform;
+} TransformComponent;
+
+typedef struct GroupComponent {
+    bool active;
+    mat4x4 transform;
+    //Entity* children
+} GroupComponent;
+
+typedef struct MeshComponent {
+    bool active;
+    bool drawIndexed;
+    Vertex* vertices;
+    size_t vertexCount;
+    unsigned int* indices;
+    size_t indexCount;
+    GpuData* gpuData;
+} MeshComponent;
+
+typedef struct LineComponent {
+    bool active;
+    vec3* points; // Owned copy in model space; released when the entity is deleted.
+    int pointCount;
+    //Vertex* vertices; 
+    GpuData* gpuData;
+    Color color;
+    //int lineCount; see createPolyline 
+    //vec3* linePositions; see createPolyline 
+    float width;//(See OpenGL_ES_3.0_Programming_Guide page 205)
+    // line type, dotted (GL_LINE_STIPPLE )
+    // line dotted pattern ( glLineStipple)
+    // line smooth? (GL_LINE_SMOOTH) seems unsupported by oges3.0
+} LineComponent;
+
+typedef struct PointComponent {
+    bool active;
+    GLfloat* points;
+    float pointSize;
+    GpuData* gpuData;
+    Color color;
+} PointComponent;
+
+#define MAX_UI_CHILDREN 20
+typedef struct UIComponent {
+    bool active;
+    bool hovered;
+    bool clicked;
+    int boundingBoxEntityId;
+    char* text;
+    bool uiNeedsUpdate;
+    EventType eventType;
+    UiType type;
+    Entity* parent;
+    int childCount;
+    int children[MAX_UI_CHILDREN];
+    float sliderRange;
+    int sliderRangeEntityId;
+    float sliderValue;
+    bool checked;
+    int checkedEntityId;
+    // padding?
+    // margin?
+    // offset?
+    // border?
+    // font?
+    // fontSize?
+    // textAlign
+    // textOverflow?
+    // opacity?
+    // visibility?
+}  UIComponent;
+
+typedef struct LightComponent {
+    bool active;
+    vec3 direction;
+    Color ambient;
+    Color diffuse;
+    Color specular;
+    float intensity;
+    float constant;
+    float linear;
+    float quadratic;
+    float cutOff;
+    float outerCutOff;
+    bool castShadows;
+    LightType type;
+} LightComponent;
+
+typedef struct MaterialComponent {
+    bool active;
+    int materialIndex; // index in app->materials
+    Color ambient;
+    Color diffuse;
+    Color specular;
+    float shininess;
+    GLuint diffuseMap;
+    GLfloat diffuseMapOpacity;
+    GLuint specularMap;
+    unsigned int material_flags;
+    bool isPostProcessMaterial;
+  //  Texture* normalMap;
+} MaterialComponent;
+
+typedef struct BoundingBoxComponent {
+    bool active;
+    BoundingBox boundingBox;
+} BoundingBoxComponent;
+
+typedef struct HelperComponent {
+    bool active;
+    int entityRefId;
+    unsigned int entityRefGeneration;
+} HelperComponent;
+
+typedef struct InspectorComponent {
+  bool active;
+  bool shown;
+} InspectorComponent;
+
+typedef struct Entity {
+    int id;
+    unsigned int generation;
+    bool alive;
+    bool visible;
+    int tag;
+    // TODO: Remove these pointers.
+    // Instead add the component arrays to app and access specific
+    // component for the entity using transformComponent[entity->id]
+    // This is a remnant of Array of structs we first had.
+    TransformComponent* transformComponent;
+    GroupComponent* groupComponent;
+    MeshComponent* meshComponent;
+    MaterialComponent* materialComponent;
+    UIComponent* uiComponent;
+    LightComponent* lightComponent;
+    LineComponent* lineComponent;
+    PointComponent* pointComponent;
+    BoundingBoxComponent* boundingBoxComponent;
+    HelperComponent* helperComponent;
+    InspectorComponent* inspectorComponent;
+} Entity;
+
+#endif

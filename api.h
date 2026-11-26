@@ -5,7 +5,7 @@ typedef struct RenderState RenderState;
 typedef struct AppState AppState;
 
 #include "event.h"
-#include "types.h"
+#include "ecs-types.h"
 #include "geometry.h"
 
 //------

@@ -2,11 +2,9 @@
 #define TEXT_H
 
 typedef struct RenderState RenderState;
-
-
 typedef struct AppState AppState;
 
-#include "types.h"
+#include "ecs-types.h"
 
 ClosestLetter getCharacterByIndex(AppState *app, int index);
 ClosestLetter getClosestLetterInText(AppState *app, UIComponent* uiComponent,BoundingBoxComponent* bbComponent, float mouseX);

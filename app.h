@@ -2,7 +2,7 @@
 #define APP_H
 
 #include <SDL2/SDL.h>
-#include "types.h"
+#include "ecs-types.h"
 #include "scene.h"
 
 #if defined(__linux__)
