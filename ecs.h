@@ -36,6 +36,8 @@ void initializePointComponent(PointComponent* pointComponent);
 void initializeBoundingBoxComponent(BoundingBoxComponent* boundingBoxComponent);
 void initializeHelperComponent(HelperComponent* helperComponent);
 void initializeInspectorComponent(InspectorComponent* inspectorComponent);
+void initializeBindingComponent(BindingComponent* bindingComponent);
+
 
 void initializeMatrix4(float (*matrix)[4][4]);
 

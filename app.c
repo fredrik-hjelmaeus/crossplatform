@@ -45,6 +45,17 @@ AppState appDefaults(void) {
     .lightsCount=0,
     .focusedEntityId=-1,
 
+    // Interact
+    .underMouseId = -1,
+    .hoveredId = -1,
+    .prevHoveredId = -1,
+    .wasHoveredThisFrameId = -1,
+    .wasUnhoveredThisFrameId = -1,
+    .prevPressedId = -1,
+    .pressedId = -1,
+    .wasPressedThisFrameId = -1,
+    .wasUnPressedThisFrameId = -1,
+
     // Cursor
     .cursorEntityId=-1,
     .cursorBlinkTime=0.5f,
@@ -94,17 +105,21 @@ void update(InputState *inputState, RenderState *renderState, AppState *app){
     cameraSystem(inputState, app);
     processEvents(inputState, app);
     uiPositionSystem(app);
+    pickSystem(inputState, app);
+    hoverSystem(app);
+    mouseDownSystem(app,inputState);
     uiInputSystem(inputState, app);
-    hoverAndClickSystem(inputState, app);
+    //hoverAndClickSystem(inputState, app);
     uiSliderSystem(inputState, app);
     uiCheckboxSystem(renderState, app);
     textCursorSystem(inputState, app);
     movementSystem(app);
     helperSystem(app);
+    inspectorSystem(app);
     modelSystem(app);
+    bindingSystem(app);
     inputState->prevMouseLeftDown = inputState->mouseLeftButtonPressed;
 }
-
 
 void initProgram(AppState *app){
     if (!initSdlWindow(app)) exit(1);

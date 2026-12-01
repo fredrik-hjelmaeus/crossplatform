@@ -2,8 +2,14 @@
 #define ECS_TYPES_H
 
 #include "types.h"
+#include <stdint.h>
 
 typedef struct Entity Entity;
+typedef int32_t EntityId;
+
+typedef enum {
+    PROPERTY_UI_EXPAND = 0,
+} Bindings;
 
 enum Tag {
     UNINITIALIZED = 0,
@@ -67,7 +73,7 @@ typedef struct UIComponent {
     bool active;
     bool hovered;
     bool clicked;
-    int boundingBoxEntityId;
+    EntityId boundingBoxEntityId;
     char* text;
     bool uiNeedsUpdate;
     EventType eventType;
@@ -76,10 +82,10 @@ typedef struct UIComponent {
     int childCount;
     int children[MAX_UI_CHILDREN];
     float sliderRange;
-    int sliderRangeEntityId;
+    EntityId sliderRangeEntityId;
     float sliderValue;
     bool checked;
-    int checkedEntityId;
+    EntityId checkedEntityId;
     // padding?
     // margin?
     // offset?
@@ -130,17 +136,33 @@ typedef struct BoundingBoxComponent {
 
 typedef struct HelperComponent {
     bool active;
-    int entityRefId;
+    EntityId entityRefId;
     unsigned int entityRefGeneration;
 } HelperComponent;
 
 typedef struct InspectorComponent {
   bool active;
   bool shown;
+  /**
+   * When the inspector has been consumed to
+   * build the ui, we have a panelEntityId
+   * and then we know we won't have to create
+   * ui entities.
+   */
+  EntityId panelEntityId;
 } InspectorComponent;
 
+typedef struct BindingComponent {
+    bool active;
+    EntityId propertyHolderEntityId;
+    unsigned int propertyHolderGeneration;
+    Bindings property;
+} BindingComponent;
+
+
+
 typedef struct Entity {
-    int id;
+    EntityId id;
     unsigned int generation;
     bool alive;
     bool visible;
@@ -160,6 +182,7 @@ typedef struct Entity {
     BoundingBoxComponent* boundingBoxComponent;
     HelperComponent* helperComponent;
     InspectorComponent* inspectorComponent;
+    BindingComponent* bindingComponent;
 } Entity;
 
 #endif

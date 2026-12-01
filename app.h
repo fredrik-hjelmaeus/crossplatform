@@ -43,17 +43,32 @@ typedef struct AppState {
     Arena uiArena;
     Arena meshArena;
     Arena eventArena;
+    
     // For now, asset materials stay here: loading and entity creation own this catalog.
     Material* materials;
     int materialsCount;
     int materialsCapacity;
     int objDataCapacity;
+    
     // UI focus and text selection stay here for now; they describe editing state.
-    int focusedEntityId;
+    EntityId focusedEntityId;
     float charScale;
 
+    // Interact
+    EntityId underMouseId;
+    
+    EntityId hoveredId;
+    EntityId prevHoveredId;
+    EntityId wasHoveredThisFrameId;
+    EntityId wasUnhoveredThisFrameId;
+    
+    EntityId prevPressedId;
+    EntityId pressedId;
+    EntityId wasPressedThisFrameId;
+    EntityId wasUnPressedThisFrameId;
+
     // Cursor
-    int cursorEntityId;
+    EntityId cursorEntityId;
     float cursorBlinkTime;
     bool cursorSelectionActive;
     bool deselectCondition;

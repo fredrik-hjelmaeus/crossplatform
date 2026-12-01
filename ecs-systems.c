@@ -13,6 +13,7 @@
 #include "event.h"
 #include "ui.h"
 #include "opengl.h"
+#include "bindings.h"
 
 void deleteEntity(Entity* entity);
 
@@ -57,7 +58,8 @@ void moveCursor(AppState *app, float x){
  */
 void uiInputSystem(InputState *inputState, AppState *app){
     if(app->focusedEntityId != -1){
-         if(inputState->event.type == SDL_KEYDOWN) {
+         if(inputState->event.type == SDL_KEYDOWN) 
+         {
             const char* key = getKeyName(inputState->event.key.keysym.sym);
             
             bool isSpaceKey = false;
@@ -447,16 +449,20 @@ void hoverAndClickSystem(InputState *inputState, AppState *app){
                     ){
 
                         // Left Click or just hover?
-                        if(inputState->mouseLeftButtonPressed && inputState->prevMouseLeftDown == false){
-                            if(!app->entities[i].uiComponent->clicked && app->entities[i].uiComponent->type == UITYPE_BUTTON){
-                                if(app->entities[i].uiComponent->eventType == EVENT_TOGGLE_UI_PANEL){
+                        if(inputState->mouseLeftButtonPressed && inputState->prevMouseLeftDown == false)
+                        {
+                            
+                            // Button was pressed
+                            if(!app->entities[i].uiComponent->clicked && app->entities[i].uiComponent->type == UITYPE_BUTTON)
+                            {
+/*                                 if(app->entities[i].uiComponent->eventType == EVENT_TOGGLE_UI_PANEL){
                                     if(!app->entities[i].uiComponent->parent){
                                         printf("no parent to toggle panel on \n");
                                         continue;
                                     }
                                     printf("trying to toggle panel \n");
                                     toggleChildrenVisibility(app, i); // Refactor to event?
-                               }
+                               } */
                             }
                   
                             app->entities[i].uiComponent->clicked = 1;
@@ -840,5 +846,201 @@ void helperSystem(AppState *app){
                     deleteEntity(&app->entities[i]);
                 }
             }
+    }
+}
+
+/**
+ * Responsible for creating & removing of ui in
+ * inspector using inspectorComponent.
+ */
+void inspectorSystem(AppState *app)
+{
+    for(int i = 0; i < MAX_ENTITIES; i++)
+    {
+        if(app->entities[i].inspectorComponent->active && app->entities[i].inspectorComponent->shown)
+        {
+            if(app->entities[i].lightComponent->active && app->entities[i].inspectorComponent->panelEntityId == -1)
+            {
+                
+                Entity* lightPanel = ui_createPanel(
+                    app, 
+                    uiBoundingBoxMat,
+                    (vec3){545.0f, 5.0f, 3.0f}, 
+                    (vec3){250.0f, 350.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    NULL
+                );
+                app->entities[i].inspectorComponent->panelEntityId = lightPanel->id;
+                
+                Entity* panelToggleBtn = ui_createButton(app, flatColorUiGrayMat, (vec3){545.0f, 5.0f, 0.0f}, (vec3){250.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "Header", EVENT_TOGGLE_UI_PANEL, lightPanel);
+
+                bind(app,lightPanel->id, panelToggleBtn->id, PROPERTY_UI_EXPAND);
+
+                ui_createTextField(
+                    app, 
+                    flatColorUiDarkGrayMat, 
+                    (vec3){555.0f, 35.0f, 1.0f}, 
+                    (vec3){75.0f, 25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    "castShadows",
+                    lightPanel
+                );
+                char* castShadowsState = app->entities[i].lightComponent->castShadows ? "true" : "false";
+                ui_createTextField(
+                    app, 
+                    flatColorUiDarkGrayMat, 
+                    (vec3){655.0f, 35.0f, 1.0f}, 
+                    (vec3){75.0f, 25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    castShadowsState,
+                    lightPanel
+                );
+
+            }
+        }
+    }
+}
+
+void bindingSystem(AppState *app)
+{
+    if(app->wasPressedThisFrameId != -1 && app->entities[app->wasPressedThisFrameId].bindingComponent->active)
+    {
+        if(app->entities[app->wasPressedThisFrameId].bindingComponent->property == PROPERTY_UI_EXPAND)
+        {
+            app->entities[app->entities[app->wasPressedThisFrameId].bindingComponent->propertyHolderEntityId].uiComponent->checked = app->entities[app->wasPressedThisFrameId].uiComponent->clicked;
+            if(!app->entities[app->wasPressedThisFrameId].uiComponent->parent){
+                printf("no parent to toggle panel on \n");
+                return;
+                //continue;
+            }
+            printf("trying to toggle panel \n");
+            toggleChildrenVisibility(app, app->wasPressedThisFrameId);
+        }
+    }
+    if(app->wasHoveredThisFrameId != -1 && app->entities[app->wasHoveredThisFrameId].bindingComponent->active)
+    {
+        if(app->entities[app->wasHoveredThisFrameId].bindingComponent->property == PROPERTY_UI_EXPAND)
+        {
+            app->entities[app->entities[app->wasHoveredThisFrameId].bindingComponent->propertyHolderEntityId].uiComponent->hovered = app->entities[app->wasHoveredThisFrameId].uiComponent->hovered;
+            /* if(!app->entities[app->wasHoveredThisFrameId].uiComponent->parent){
+                printf("no parent to toggle panel on \n");
+                return;
+                //continue;
+            } */
+            printf("hover panel \n");
+            changeCursor(SDL_SYSTEM_CURSOR_HAND);
+        }
+    }
+    /* for(int i = 0; i < MAX_ENTITIES; i++)
+    {
+        if(app->entities[i].alive && app->entities[i].bindingComponent->active)
+        {
+            if(app->entities[i].bindingComponent->property == PROPERTY_UI_EXPAND)
+            {
+                if(app->entities[i].bindingComponent->propertyHolderEntityId)
+                {
+                    if(app->entities[app->entities[i].bindingComponent->propertyHolderEntityId].alive)
+                    {
+                            // Atm we assume consumerId has a uiComponent active
+                            app->entities[app->entities[i].bindingComponent->propertyHolderEntityId].uiComponent->checked = app->entities[i].uiComponent->clicked;
+                            if(!app->entities[i].uiComponent->parent){
+                                printf("no parent to toggle panel on \n");
+                                continue;
+                            }
+                            printf("trying to toggle panel \n");
+                            toggleChildrenVisibility(app, i);
+                    }
+                }
+            }
+        }
+    } */
+}
+
+void pickSystem(InputState *inputState, AppState *app)
+{
+    // Reset
+    app->underMouseId = -1;
+
+    // Set new under mouse
+    for(int i = 0; i < MAX_ENTITIES; i++)
+    {
+        if(
+            app->entities[i].alive && 
+            app->entities[i].visible && 
+            app->entities[i].uiComponent->active == 1 &&
+            app->entities[i].transformComponent->active == 1 && 
+            app->entities[i].boundingBoxComponent->active == 1 && 
+            app->views.ui.isMousePointerWithin && 
+            isPointInsideBoundingBox(
+                app->entities[i].boundingBoxComponent->boundingBox, 
+                (vec2){ inputState->mouseXpos, inputState->mouseYpos}
+            )
+        )
+        {
+            app->underMouseId = app->entities[i].id;
+        }
+    }
+}
+
+void hoverSystem(AppState *app)
+{
+    // Reset
+    app->wasHoveredThisFrameId = -1;
+    app->wasUnhoveredThisFrameId = -1;
+
+    if(app->underMouseId != -1) // is something under the mouse? 
+    {
+        app->hoveredId = app->underMouseId;
+        if(app->prevHoveredId != -1)  // was something under mouse last frame
+        {
+            if(app->prevHoveredId != app->underMouseId) // was last frame hover not the same as under mouse now?
+            {
+                app->wasHoveredThisFrameId = app->underMouseId;
+                app->wasUnhoveredThisFrameId = app->prevHoveredId;
+                app->prevHoveredId = app->underMouseId;
+            } 
+        }
+        else
+        {
+            app->wasHoveredThisFrameId = app->underMouseId;
+            app->prevHoveredId = app->underMouseId;
+        }
+        
+    }
+    else
+    {
+        app->hoveredId = -1;
+        if(app->prevHoveredId != -1)
+        {
+            app->wasUnhoveredThisFrameId = app->prevHoveredId;
+        }
+        app->prevHoveredId = -1;
+    }
+}
+
+void mouseDownSystem(AppState *app, InputState *input)
+{
+    app->wasPressedThisFrameId = -1;
+    app->wasUnPressedThisFrameId = -1;
+
+    if(input->mouseLeftButtonPressed && input->prevMouseLeftDown == false)
+    {
+        // Mouse button was pressed this frame
+        if(app->underMouseId != -1)
+        {
+            app->pressedId = app->underMouseId;
+            app->wasPressedThisFrameId = app->underMouseId;
+            app->prevPressedId = app->pressedId;
+        }
+    }
+    else if(input->mouseLeftButtonPressed == false && input->prevMouseLeftDown)
+    {
+        // Mouse button was released this frame
+        if(app->pressedId != -1)
+        {
+            app->wasUnPressedThisFrameId = app->pressedId;
+        }
+        app->pressedId = -1;
+        app->prevPressedId = -1;
     }
 }

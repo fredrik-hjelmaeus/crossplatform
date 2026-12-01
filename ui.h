@@ -2,16 +2,11 @@
 #define UI_H
 
 typedef struct RenderState RenderState;
-
-
 typedef struct AppState AppState;
 
 #include "types.h"
 #include "ecs-entity.h"
 
-//-------
-// UI API
-//-------
 void togglePanel(AppState *app, void *params);
 void lightDirectionChange(AppState *app, void *params);
 void toggleShadow(AppState *app, int entityId);
@@ -32,7 +27,7 @@ int ui_createRectangle(AppState *app, Material material,vec3 position,vec3 scale
  * @brief Create a button
  * Create a button mesh in ui
 */
-void ui_createButton(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,Entity* parent);
+Entity* ui_createButton(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,Entity* parent);
 /**
  * @brief Create a input field
  * Create a input mesh in ui

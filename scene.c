@@ -121,7 +121,7 @@ void scene_init(RenderState *renderState, AppState *app){
     
 
     // lights
-    int lightId = scene_createLight(
+    scene_createLight(
       renderState, 
       app, 
       lightMaterial,
@@ -181,12 +181,17 @@ void scene_init(RenderState *renderState, AppState *app){
    // TODO: implement rotation, it is atm not affecting. 
  
     // UI Settings Panel
-    Entity* settingsPanel = ui_createPanel(app, uiBoundingBoxMat,(vec3){545.0f, 5.0f, 3.0f}, (vec3){250.0f, 350.0f, 1.0f},(vec3){0.0f, 0.0f, 0.0f},NULL);
+//____
+
+   /*  Entity* settingsPanel = ui_createPanel(app, uiBoundingBoxMat,(vec3){545.0f, 5.0f, 3.0f}, (vec3){250.0f, 350.0f, 1.0f},(vec3){0.0f, 0.0f, 0.0f},NULL);
    
     ui_createButton(app, flatColorUiGrayMat, (vec3){545.0f, 5.0f, 0.0f}, (vec3){250.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "Header", EVENT_TOGGLE_UI_PANEL, settingsPanel);
  
     ui_createTextInput(app, textInputUiMat, (vec3){680.0f, 35.0f, 1.0f}, (vec3){110.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "TextInput",EVENT_NONE,settingsPanel);
-    ui_createTextField(app, flatColorUiDarkGrayMat, (vec3){555.0f, 35.0f, 1.0f}, (vec3){75.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "TextField",settingsPanel);
+    ui_createTextField(app, flatColorUiDarkGrayMat, (vec3){555.0f, 35.0f, 1.0f}, (vec3){75.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "TextField",settingsPanel); */
+
+    //------
+
     // Row 2 Slider
   //  ui_createTextField(flatColorUiDarkGrayMat, (vec3){555.0f, 65.0f, 1.0f}, (vec3){75.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "Slider Text Field",settingsPanel);
    // ui_createSlider(flatColorUiGrayMat,textInputUiMat, (vec3){650.0f, 65.0f, 1.0f}, (vec3){75.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f},settingsPanel);
@@ -221,7 +226,7 @@ void scene_init(RenderState *renderState, AppState *app){
     } */
    
     // Row 5 Slider
-    float yPos = 135.0f;
+   /*  float yPos = 135.0f;
     yPos += 35.0f;
     ui_createTextField(app, flatColorUiDarkGrayMat, (vec3){555.0f, yPos, 1.0f}, (vec3){75.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "Position x",settingsPanel);
     int sliderId = ui_createSlider(app, flatColorUiGrayMat,textInputUiMat, (vec3){650.0f, yPos, 1.0f}, (vec3){75.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f},EVENT_LIGHT_DIR_X_CHANGED,settingsPanel);
@@ -230,11 +235,11 @@ void scene_init(RenderState *renderState, AppState *app){
     yPos += 35.0f;
     ui_createTextField(app, flatColorUiDarkGrayMat, (vec3){555.0f, yPos, 1.0f}, (vec3){75.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "Position y",settingsPanel);
     int sliderIdSix = ui_createSlider(app, flatColorUiGrayMat,textInputUiMat, (vec3){650.0f, yPos, 1.0f}, (vec3){75.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f},EVENT_LIGHT_DIR_Y_CHANGED,settingsPanel);
-    int textInputIdSix = ui_createTextInput(app, textInputUiMat, (vec3){730.0f, yPos, 1.0f}, (vec3){60.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "5.00",EVENT_LIGHT_DIR_Y_CHANGED,settingsPanel);
+    int textInputIdSix = ui_createTextInput(app, textInputUiMat, (vec3){730.0f, yPos, 1.0f}, (vec3){60.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "5.00",EVENT_LIGHT_DIR_Y_CHANGED,settingsPanel); */
     
 
     // Setup associations
-    LightDirectionAssociation* lightAssociation = (LightDirectionAssociation*)malloc(sizeof(LightDirectionAssociation));
+   /*  LightDirectionAssociation* lightAssociation = (LightDirectionAssociation*)malloc(sizeof(LightDirectionAssociation));
     lightAssociation->lightEntityId = lightId;
     lightAssociation->sliderEntityId = sliderId;
     lightAssociation->textInputEntityId = textInputId;
@@ -248,7 +253,7 @@ void scene_init(RenderState *renderState, AppState *app){
     Subscriber sub = { .eventType = EVENT_LIGHT_DIR_X_CHANGED , .callback = onDirectionLightChangeX, .association = lightAssociation };
     subscribeToEvent(sub);
     Subscriber sub2 = { .eventType = EVENT_LIGHT_DIR_Y_CHANGED , .callback = onDirectionLightChangeY, .association = lightAssociation2 };
-    subscribeToEvent(sub2);
+    subscribeToEvent(sub2); */
     
    /*  ui_createTextField(flatColorUiDarkGrayMat, (vec3){555.0f, yPos, 1.0f}, (vec3){75.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "Direction y",settingsPanel);
     Event lightDirYsliderChange;

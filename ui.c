@@ -29,6 +29,7 @@ Entity* ui_createPanel(AppState *app, Material material,vec3 position,vec3 scale
     ASSERT(entity->uiComponent->boundingBoxEntityId != -1, "Failed to set bounding box entity id");
 
     scene_createMesh(app, geometry_rect_outline,position,scale,rotation,&material,GL_LINES,VERTS_COLOR_ONEUV_INDICIES,boundingBoxEntity,true);
+
     return entity;
 }
 int ui_createRectangle(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation,Entity* parent){
@@ -59,7 +60,7 @@ int ui_createRectangle(AppState *app, Material material,vec3 position,vec3 scale
  * Create a button mesh in ui
  * @param diffuse - color of the rectangle
 */
-void ui_createButton(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,Entity* parent){
+Entity*  ui_createButton(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,Entity* parent){
 
     Entity* entity = addEntity(app, MODEL);
     
@@ -94,8 +95,12 @@ void ui_createButton(AppState *app, Material material,vec3 position,vec3 scale,v
     entity->uiComponent->boundingBoxEntityId = boundingBoxEntity->id;
     ASSERT(entity->uiComponent->boundingBoxEntityId != -1, "Failed to set bounding box entity id");
 
-    scene_createMesh(app, geometry_rect_outline,position,scale,rotation,&material,GL_LINES,VERTS_COLOR_ONEUV_INDICIES,boundingBoxEntity,true); 
+    scene_createMesh(app, geometry_rect_outline,position,scale,rotation,&material,GL_LINES,VERTS_COLOR_ONEUV_INDICIES,boundingBoxEntity,true);
+
+    return entity;
 }
+
+
 
 /**
  * @brief Create a input field

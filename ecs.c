@@ -28,6 +28,7 @@ void initECS(AppState *app){
     BoundingBoxComponent* boundingBoxComponents = allocateComponentMemory(sizeof(BoundingBoxComponent), "boundingBox");
     HelperComponent* helperComponents = allocateComponentMemory(sizeof(HelperComponent), "helper");
     InspectorComponent* inspectorComponents = allocateComponentMemory(sizeof(InspectorComponent), "inspector");
+    BindingComponent* bindingComponents = allocateComponentMemory(sizeof(BindingComponent), "binding");
 
     // Allocate memory for MAX_ENTITIES Entity structs
     Entity* entities = (Entity*)calloc(MAX_ENTITIES, sizeof(Entity));
@@ -69,6 +70,8 @@ void initECS(AppState *app){
         initializeHelperComponent(entities[i].helperComponent);
         entities[i].inspectorComponent = &inspectorComponents[i]; // TODO: remove
         initializeInspectorComponent(entities[i].inspectorComponent);
+        entities[i].bindingComponent = &bindingComponents[i]; // TODO: remove
+        initializeBindingComponent(entities[i].bindingComponent);
     }
 
     app->entities = entities;
@@ -83,6 +86,7 @@ void initECS(AppState *app){
         printf("lineComponent %zu\n",sizeof(LineComponent));
         printf("pointComponent %zu\n",sizeof(PointComponent));
         printf("boundingBoxComponent %zu\n",sizeof(BoundingBoxComponent));
+        printf("bindingComponent %zu\n",sizeof(BindingComponent));
     }
 }
 
@@ -268,5 +272,14 @@ void initializeInspectorComponent(InspectorComponent *inspectorComponent)
 {
     inspectorComponent->active = 0;
     inspectorComponent->shown = 0;
+    inspectorComponent->panelEntityId = -1;
+}
+
+void initializeBindingComponent(BindingComponent *bindingComponent)
+{
+    bindingComponent->active = 0;
+    bindingComponent->propertyHolderEntityId = 0;
+    bindingComponent->propertyHolderGeneration = 0;
+    bindingComponent->property = -1;
 }
 

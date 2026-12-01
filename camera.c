@@ -42,7 +42,6 @@ Camera* initCamera(void)
     return camera;
 }
 
-
 // There are 4 scenarios where you would need to recalc. the projection matrix:
 // - Window Resize / Change in aspect ratio
 // - Camera projection type change, perspective to orthographic or vice versa
@@ -238,7 +237,6 @@ void calcCameraFront(Camera* camera, float xpos, float ypos){
             direction[2] = sin(deg2rad(yaw)) * cos(deg2rad(pitch));
             vec3_norm(camera->front, direction);
 }
-
 
 void moveCameraForward(Camera *camera, float deltaTime)
 {
