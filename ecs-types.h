@@ -9,6 +9,7 @@ typedef int32_t EntityId;
 
 typedef enum {
     PROPERTY_UI_EXPAND = 0,
+    PROPERTY_MATERIAL_AMBIENT_RED = 1,
 } Bindings;
 
 enum Tag {

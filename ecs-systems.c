@@ -225,7 +225,8 @@ void uiInputSystem(InputState *inputState, AppState *app){
             float advanceCursor = (float)(ch.Advance >> 6) * app->charScale;
             app->entities[app->cursorEntityId].transformComponent->position[0] += advanceCursor;
             app->entities[app->cursorEntityId].transformComponent->modelNeedsUpdate = 1;
-         }/* else{
+         }
+         /* else{
             // I STILL NEED AN ENTITY ID HERE TO THE INPUT FIELD IN THE EVENT
             if(
                 app->entities[app->focusedEntityId].uiComponent->event.type == CHANGE_X_DIRECTION 
@@ -855,6 +856,9 @@ void helperSystem(AppState *app){
  */
 void inspectorSystem(AppState *app)
 {
+    float panelYstart = 5.0f;
+    float panelHeight = 350.0f;
+
     for(int i = 0; i < MAX_ENTITIES; i++)
     {
         if(app->entities[i].inspectorComponent->active && app->entities[i].inspectorComponent->shown)
@@ -865,22 +869,32 @@ void inspectorSystem(AppState *app)
                 Entity* lightPanel = ui_createPanel(
                     app, 
                     uiBoundingBoxMat,
-                    (vec3){545.0f, 5.0f, 3.0f}, 
-                    (vec3){250.0f, 350.0f, 1.0f},
+                    (vec3){545.0f, panelYstart, 3.0f}, 
+                    (vec3){250.0f, panelHeight, 1.0f},
                     (vec3){0.0f, 0.0f, 0.0f},
                     NULL
                 );
+              
                 app->entities[i].inspectorComponent->panelEntityId = lightPanel->id;
                 
-                Entity* panelToggleBtn = ui_createButton(app, flatColorUiGrayMat, (vec3){545.0f, 5.0f, 0.0f}, (vec3){250.0f, 25.0f, 1.0f}, (vec3){0.0f, 0.0f, 0.0f}, "Header", EVENT_TOGGLE_UI_PANEL, lightPanel);
+                Entity* panelToggleBtn = ui_createButton(
+                    app, 
+                    flatColorUiGrayMat, 
+                    (vec3){545.0f, panelYstart, 0.0f}, 
+                    (vec3){250.0f,  20.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    "Header", 
+                    EVENT_TOGGLE_UI_PANEL, 
+                    lightPanel
+                );
 
                 bind(app,lightPanel->id, panelToggleBtn->id, PROPERTY_UI_EXPAND);
 
                 ui_createTextField(
                     app, 
                     flatColorUiDarkGrayMat, 
-                    (vec3){555.0f, 35.0f, 1.0f}, 
-                    (vec3){75.0f, 25.0f, 1.0f}, 
+                    (vec3){555.0f, panelYstart + 30.0f, 1.0f}, 
+                    (vec3){75.0f,  20.0f, 1.0f}, 
                     (vec3){0.0f, 0.0f, 0.0f}, 
                     "castShadows",
                     lightPanel
@@ -889,13 +903,55 @@ void inspectorSystem(AppState *app)
                 ui_createTextField(
                     app, 
                     flatColorUiDarkGrayMat, 
-                    (vec3){655.0f, 35.0f, 1.0f}, 
-                    (vec3){75.0f, 25.0f, 1.0f}, 
+                    (vec3){650.0f, panelYstart + 30.0f, 1.0f},
+                    (vec3){75.0f,  20.0f, 1.0f}, 
                     (vec3){0.0f, 0.0f, 0.0f}, 
                     castShadowsState,
                     lightPanel
                 );
 
+                //Color ambient = app->entities[i].lightComponent->ambient;
+                 ui_createTextField(
+                    app, 
+                    flatColorUiDarkGrayMat, 
+                    (vec3){555.0f, panelYstart + 50.0f, 1.0f}, 
+                    (vec3){75.0f,  20.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    "ambient",
+                    lightPanel
+                );
+                EntityId ambientRed = ui_createTextInput(
+                    app,
+                    textInputUiMat, 
+                    (vec3){630.0f, panelYstart + 50.0f, 1.0f}, 
+                    (vec3){60.0f, 25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    "0.0",
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app,app->entities[i].id, ambientRed, PROPERTY_MATERIAL_AMBIENT_RED);
+                ui_createTextField(
+                    app, 
+                    flatColorUiDarkGrayMat, 
+                    (vec3){695.0f, panelYstart + 50.0f, 1.0f},
+                    (vec3){40.0f,  20.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    "0.0",
+                    lightPanel
+                );
+                ui_createTextField(
+                    app, 
+                    flatColorUiDarkGrayMat, 
+                    (vec3){740.0f, panelYstart + 50.0f, 1.0f},
+                    (vec3){40.0f,  20.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    "0.0",
+                    lightPanel
+                );
+
+                // Update positions for next panel
+                panelYstart += (panelHeight + 5.0f); 
             }
         }
     }
@@ -911,7 +967,6 @@ void bindingSystem(AppState *app)
             if(!app->entities[app->wasPressedThisFrameId].uiComponent->parent){
                 printf("no parent to toggle panel on \n");
                 return;
-                //continue;
             }
             printf("trying to toggle panel \n");
             toggleChildrenVisibility(app, app->wasPressedThisFrameId);
@@ -931,29 +986,41 @@ void bindingSystem(AppState *app)
             changeCursor(SDL_SYSTEM_CURSOR_HAND);
         }
     }
-    /* for(int i = 0; i < MAX_ENTITIES; i++)
+    if(app->wasUnhoveredThisFrameId != -1 && app->entities[app->wasUnhoveredThisFrameId].bindingComponent->active)
+    {
+        if(app->entities[app->wasUnhoveredThisFrameId].bindingComponent->property == PROPERTY_UI_EXPAND)
+        {
+            app->entities[app->entities[app->wasUnhoveredThisFrameId].bindingComponent->propertyHolderEntityId].uiComponent->hovered = app->entities[app->wasUnhoveredThisFrameId].uiComponent->hovered;
+            /* if(!app->entities[app->wasUnhoveredThisFrameId].uiComponent->parent){
+                printf("no parent to toggle panel on \n");
+                return;
+                //continue;
+            } */
+            printf("un-hover panel \n");
+            changeCursor(SDL_SYSTEM_CURSOR_ARROW);
+        }
+    }
+    for(int i = 0; i < MAX_ENTITIES; i++)
     {
         if(app->entities[i].alive && app->entities[i].bindingComponent->active)
         {
-            if(app->entities[i].bindingComponent->property == PROPERTY_UI_EXPAND)
+            if(app->entities[i].bindingComponent->property == PROPERTY_MATERIAL_AMBIENT_RED)
             {
                 if(app->entities[i].bindingComponent->propertyHolderEntityId)
                 {
                     if(app->entities[app->entities[i].bindingComponent->propertyHolderEntityId].alive)
                     {
                             // Atm we assume consumerId has a uiComponent active
-                            app->entities[app->entities[i].bindingComponent->propertyHolderEntityId].uiComponent->checked = app->entities[i].uiComponent->clicked;
-                            if(!app->entities[i].uiComponent->parent){
-                                printf("no parent to toggle panel on \n");
-                                continue;
-                            }
-                            printf("trying to toggle panel \n");
-                            toggleChildrenVisibility(app, i);
+                            Color *ambient = &app->entities[app->entities[i].bindingComponent->propertyHolderEntityId]
+                            .lightComponent->ambient;
+
+                            ambient->r = strtof(app->entities[i].uiComponent->text, NULL);
+                            
                     }
                 }
             }
         }
-    } */
+    } 
 }
 
 void pickSystem(InputState *inputState, AppState *app)
@@ -1042,5 +1109,21 @@ void mouseDownSystem(AppState *app, InputState *input)
         }
         app->pressedId = -1;
         app->prevPressedId = -1;
+    }
+}
+
+/**
+ * Handles focus & de-focus(blur)
+ */
+void uiFocusSystem(AppState *app)
+{
+    // Focus
+    if(app->wasPressedThisFrameId != -1)
+    {
+        UIComponent* ui = app->entities[app->wasPressedThisFrameId].uiComponent;
+        if(ui->type == UITYPE_INPUT || ui->type == UITYPE_SLIDER)
+        {
+            app->focusedEntityId = app->wasPressedThisFrameId;
+        }
     }
 }

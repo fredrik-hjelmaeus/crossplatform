@@ -108,6 +108,7 @@ void update(InputState *inputState, RenderState *renderState, AppState *app){
     pickSystem(inputState, app);
     hoverSystem(app);
     mouseDownSystem(app,inputState);
+    uiFocusSystem(app);
     uiInputSystem(inputState, app);
     //hoverAndClickSystem(inputState, app);
     uiSliderSystem(inputState, app);

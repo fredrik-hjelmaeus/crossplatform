@@ -2,7 +2,6 @@
 #define EVENT_H
 
 typedef struct InputState InputState;
-
 typedef struct AppState AppState;
 
 /**
@@ -15,7 +14,6 @@ typedef struct AppState AppState;
  * See tests_events for example of setting up event
  * & it's lifecycle.
  */
-
 typedef enum {
   EVENT_NONE,
   EVENT_LIGHT_DIR_X_CHANGED,

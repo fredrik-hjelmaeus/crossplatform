@@ -21,6 +21,7 @@ void bindingSystem(AppState *app);
 void pickSystem(InputState *inputState, AppState *app);
 void hoverSystem(AppState *app);
 void mouseDownSystem(AppState *app, InputState *input);
+void uiFocusSystem(AppState *app);
 
 #endif
 
