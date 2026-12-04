@@ -1,14 +1,22 @@
 #include "bindings.h"
+#include "ecs-entity.h"
 
 /**
  * On the consumer of the property we add bind component
  * pointing to property-holder.
  */
-void bind(AppState *app, int propertyHolderEntityId, int consumerEntityId , int binding)
+void bind(AppState *app, EntityRef propertyHolder, EntityRef consumer, Bindings property)
 {
-    BindingComponent* consumer = app->entities[consumerEntityId].bindingComponent;
-    consumer->active = 1;
-    consumer->property = binding;
-    consumer->propertyHolderGeneration = app->entities[propertyHolderEntityId].generation;
-    consumer->propertyHolderEntityId = propertyHolderEntityId;
+    Entity* consumerEntity = getEntity(app, consumer);
+    Entity* propertyHolderEntity = getEntity(app, propertyHolder);
+    if(consumerEntity == NULL || propertyHolderEntity == NULL)
+    {
+        fprintf(stderr, "Invalid entity reference when creating binding\n");
+        abort();
+    }
+
+    BindingComponent* binding = consumerEntity->bindingComponent;
+    binding->active = 1;
+    binding->property = property;
+    binding->propertyHolder = propertyHolder;
 }

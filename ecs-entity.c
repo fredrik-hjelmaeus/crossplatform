@@ -37,4 +37,30 @@ void deleteEntity(Entity* entity){
     entity->boundingBoxComponent->active = 0;
     entity->helperComponent->active = 0;
     entity->inspectorComponent->active = 0;
+    entity->inspectorComponent->panelEntity = ENTITY_REF_NONE;
+    entity->bindingComponent->active = 0;
+    entity->uiComponent->parent = ENTITY_REF_NONE;
+    entity->uiComponent->childCount = 0;
+}
+
+EntityRef entity_getRef(const Entity* entity)
+{
+    return (EntityRef){ .id = entity->id, .generation = entity->generation };
+}
+
+Entity* getEntity(AppState* app, EntityRef ref)
+{
+    if(ref.id < 0 || ref.id >= MAX_ENTITIES || ref.generation == 0)
+    {
+        return NULL;
+    }
+
+    Entity* entity = &app->entities[ref.id];
+
+    if(entity->generation != ref.generation || !entity->alive)
+    {
+        return NULL;
+    }
+
+    return entity;
 }

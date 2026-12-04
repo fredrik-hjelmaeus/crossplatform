@@ -17,37 +17,37 @@ void onButtonClick(AppState *app);
  * Create a panel in ui. No visibility, only a bounding box.
  * @param material - material for bounding box
 */
-Entity* ui_createPanel(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation,Entity* parent);
+EntityRef ui_createPanel(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation,EntityRef parent);
 /**
  * @brief Create a rectangle
  * Create a rectangle mesh
 */
-int ui_createRectangle(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation,Entity* parent);
+EntityRef ui_createRectangle(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation,EntityRef parent);
 /**
  * @brief Create a button
  * Create a button mesh in ui
 */
-Entity* ui_createButton(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,Entity* parent);
+EntityRef ui_createButton(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,EntityRef parent);
 /**
  * @brief Create a input field
  * Create a input mesh in ui
- * @return in - entity id
+ * @return EntityRef - entity reference
 */
-int ui_createTextInput(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,Entity* parent);
+EntityRef ui_createTextInput(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,EntityRef parent);
 /**
  * @brief Create a text field
  * Create a mesh in ui
- * @return - int entity id
+ * @return EntityRef - entity reference
 */
-int ui_createTextField(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,Entity* parent);
+EntityRef ui_createTextField(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,EntityRef parent);
 /**
  * @brief Create a slider. 
  * @param eventType - The eventType is what is triggered when we use the slider
  * Usually the event trigger is on mouse down and mouse pos is deemed within ui slider bounding box.
- * @return - int entity id
+ * @return EntityRef - entity reference
  */
-int ui_createSlider(AppState *app, Material mat1,Material mat2, vec3 position,vec3 scale,vec3 rotation, EventType eventType, Entity* parent);
-void ui_createCheckbox(AppState *app, Material mat1,Material mat2, vec3 position,vec3 scale,vec3 rotation, int eventType,bool checked,Entity* parent);
+EntityRef ui_createSlider(AppState *app, Material mat1,Material mat2, vec3 position,vec3 scale,vec3 rotation, EventType eventType, EntityRef parent);
+EntityRef ui_createCheckbox(AppState *app, Material mat1,Material mat2, vec3 position,vec3 scale,vec3 rotation, int eventType,bool checked,EntityRef parent);
 
 // ----------------------------------
 // Association structs for UI elements.

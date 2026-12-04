@@ -7,6 +7,8 @@ typedef struct AppState AppState;
 
 Entity* addEntity(AppState *app, enum Tag tag);
 void deleteEntity(Entity* entity);
+EntityRef entity_getRef(const Entity* entity);
+Entity* getEntity(AppState* app, EntityRef ref);
 
 // get entity by id
 // get entities by tag

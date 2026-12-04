@@ -177,19 +177,22 @@ void initializeUIComponent(UIComponent* uiComponent){
         uiComponent->text[0] = '\0';
     }
     uiComponent->uiNeedsUpdate = 0;
-    uiComponent->boundingBoxEntityId = -1;
+    uiComponent->boundingBoxEntity = ENTITY_REF_NONE;
     uiComponent->eventType = EVENT_NONE;
     uiComponent->type = UITYPE_NONE;
-    uiComponent->parent = NULL;
+    uiComponent->parent = (EntityRef){
+        .id = -1,
+        .generation = 0
+    };
     uiComponent->childCount = 0;
     for (int i = 0; i < MAX_UI_CHILDREN; i++) {
-        uiComponent->children[i] = -1; 
+        uiComponent->children[i] = ENTITY_REF_NONE; 
     }
     uiComponent->sliderRange = 0.0f;
-    uiComponent->sliderRangeEntityId = -1;
+    uiComponent->sliderRangeEntity = ENTITY_REF_NONE;
     uiComponent->sliderValue = 0.0f;
     uiComponent->checked = false;
-    uiComponent->checkedEntityId = -1;
+    uiComponent->checkedEntity = ENTITY_REF_NONE;
 }
 
 void initializeLightComponent(LightComponent* lightComponent){
@@ -272,14 +275,13 @@ void initializeInspectorComponent(InspectorComponent *inspectorComponent)
 {
     inspectorComponent->active = 0;
     inspectorComponent->shown = 0;
-    inspectorComponent->panelEntityId = -1;
+    inspectorComponent->panelEntity = ENTITY_REF_NONE;
 }
 
 void initializeBindingComponent(BindingComponent *bindingComponent)
 {
     bindingComponent->active = 0;
-    bindingComponent->propertyHolderEntityId = 0;
-    bindingComponent->propertyHolderGeneration = 0;
+    bindingComponent->propertyHolder = ENTITY_REF_NONE;
     bindingComponent->property = -1;
 }
 

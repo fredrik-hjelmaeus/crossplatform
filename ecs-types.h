@@ -7,6 +7,14 @@
 typedef struct Entity Entity;
 typedef int32_t EntityId;
 
+
+typedef struct EntityRef {
+    EntityId id;
+    uint32_t generation;
+} EntityRef;
+
+#define ENTITY_REF_NONE ((EntityRef){ .id = -1, .generation = 0 })
+
 typedef enum {
     PROPERTY_UI_EXPAND = 0,
     PROPERTY_MATERIAL_AMBIENT_RED = 1,
@@ -74,19 +82,19 @@ typedef struct UIComponent {
     bool active;
     bool hovered;
     bool clicked;
-    EntityId boundingBoxEntityId;
+    EntityRef boundingBoxEntity;
     char* text;
     bool uiNeedsUpdate;
     EventType eventType;
     UiType type;
-    Entity* parent;
+    EntityRef parent;
     int childCount;
-    int children[MAX_UI_CHILDREN];
+    EntityRef children[MAX_UI_CHILDREN];
     float sliderRange;
-    EntityId sliderRangeEntityId;
+    EntityRef sliderRangeEntity;
     float sliderValue;
     bool checked;
-    EntityId checkedEntityId;
+    EntityRef checkedEntity;
     // padding?
     // margin?
     // offset?
@@ -138,7 +146,7 @@ typedef struct BoundingBoxComponent {
 typedef struct HelperComponent {
     bool active;
     EntityId entityRefId;
-    unsigned int entityRefGeneration;
+    uint32_t entityRefGeneration;
 } HelperComponent;
 
 typedef struct InspectorComponent {
@@ -146,25 +154,22 @@ typedef struct InspectorComponent {
   bool shown;
   /**
    * When the inspector has been consumed to
-   * build the ui, we have a panelEntityId
+   * build the ui, we have a panelEntity reference
    * and then we know we won't have to create
    * ui entities.
    */
-  EntityId panelEntityId;
+  EntityRef panelEntity;
 } InspectorComponent;
 
 typedef struct BindingComponent {
     bool active;
-    EntityId propertyHolderEntityId;
-    unsigned int propertyHolderGeneration;
+    EntityRef propertyHolder;
     Bindings property;
 } BindingComponent;
 
-
-
 typedef struct Entity {
     EntityId id;
-    unsigned int generation;
+    uint32_t generation;
     bool alive;
     bool visible;
     int tag;

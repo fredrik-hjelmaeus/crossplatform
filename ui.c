@@ -7,7 +7,26 @@
 // UI API
 //----------------------------------------------------------------------------------------------//
 
-Entity* ui_createPanel(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation,Entity* parent){
+// Store both directions of the relationship after validating the parent.
+static void ui_attachToParent(AppState* app, Entity* entity, EntityRef parent)
+{
+    entity->uiComponent->parent = ENTITY_REF_NONE;
+    if(parent.id == -1) return;
+
+    Entity* parentEntity = getEntity(app, parent);
+    if(parentEntity == NULL || !parentEntity->uiComponent->active ||
+       parentEntity->uiComponent->childCount >= MAX_UI_CHILDREN)
+    {
+        fprintf(stderr, "Invalid UI parent or too many children\n");
+        abort();
+    }
+
+    entity->uiComponent->parent = parent;
+    parentEntity->uiComponent->children[parentEntity->uiComponent->childCount] = entity_getRef(entity);
+    parentEntity->uiComponent->childCount++;
+}
+
+EntityRef ui_createPanel(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation,EntityRef parent){
     Entity* entity = addEntity(app, MODEL);
     entity->uiComponent->active = 1;
     entity->boundingBoxComponent->active = 1;
@@ -19,29 +38,26 @@ Entity* ui_createPanel(AppState *app, Material material,vec3 position,vec3 scale
     entity->boundingBoxComponent->boundingBox.max[2] = position[2] + scale[2];
     entity->uiComponent->uiNeedsUpdate = 1;
     entity->uiComponent->type = UITYPE_PANEL;
+    ui_attachToParent(app, entity, parent);
 
     setTransformData(entity,position,scale,rotation);
 
     Entity* boundingBoxEntity = addEntity(app, BOUNDING_BOX);
     ASSERT(boundingBoxEntity != NULL, "Failed to create bounding box entity");
     
-    entity->uiComponent->boundingBoxEntityId = boundingBoxEntity->id;
-    ASSERT(entity->uiComponent->boundingBoxEntityId != -1, "Failed to set bounding box entity id");
+    entity->uiComponent->boundingBoxEntity = entity_getRef(boundingBoxEntity);
+    ASSERT(entity->uiComponent->boundingBoxEntity.id != -1, "Failed to set bounding box entity id");
 
     scene_createMesh(app, geometry_rect_outline,position,scale,rotation,&material,GL_LINES,VERTS_COLOR_ONEUV_INDICIES,boundingBoxEntity,true);
 
-    return entity;
+    
+    return entity_getRef(entity);
 }
-int ui_createRectangle(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation,Entity* parent){
+EntityRef ui_createRectangle(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation,EntityRef parent){
 
     Entity* entity = addEntity(app, MODEL);
     entity->uiComponent->active = 1;
-    if(parent != NULL){
-        entity->uiComponent->parent = parent;
-        parent->uiComponent->childCount++;
-        ASSERT(parent->uiComponent->childCount <= MAX_UI_CHILDREN, "Exceeded maximum number of children");
-        parent->uiComponent->children[parent->uiComponent->childCount - 1] = entity->id;
-    }
+    ui_attachToParent(app, entity, parent);
     entity->boundingBoxComponent->active = 1;
     entity->boundingBoxComponent->boundingBox.min[0] = position[0];
     entity->boundingBoxComponent->boundingBox.min[1] = position[1];
@@ -53,14 +69,23 @@ int ui_createRectangle(AppState *app, Material material,vec3 position,vec3 scale
     
     scene_createMesh(app, geometry_rect_3d,position,scale,rotation,&material,GL_TRIANGLES,VERTS_COLOR_ONEUV_INDICIES,entity,true);
 
-    return entity->id;
+    return entity_getRef(entity);
 }
 /**
  * @brief Create a button
  * Create a button mesh in ui
  * @param diffuse - color of the rectangle
 */
-Entity*  ui_createButton(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,Entity* parent){
+EntityRef ui_createButton(
+    AppState *app, 
+    Material material,
+    vec3 position,
+    vec3 scale,
+    vec3 rotation, 
+    char* text,
+    int eventType,
+    EntityRef parent
+){
 
     Entity* entity = addEntity(app, MODEL);
     
@@ -79,36 +104,29 @@ Entity*  ui_createButton(AppState *app, Material material,vec3 position,vec3 sca
     entity->uiComponent->uiNeedsUpdate = 1;
     entity->uiComponent->eventType = eventType;
     entity->uiComponent->type = UITYPE_BUTTON;
-    if(parent != NULL){
-        entity->uiComponent->parent = parent;
-        parent->uiComponent->childCount++;
-        ASSERT(parent->uiComponent->childCount <= MAX_UI_CHILDREN, "Exceeded maximum number of children");
-        parent->uiComponent->children[parent->uiComponent->childCount - 1] = entity->id;
-        
-    }
+    ui_attachToParent(app, entity, parent);
     
     scene_createMesh(app,geometry_rect_3d,position,scale,rotation,&material,GL_TRIANGLES,VERTS_COLOR_ONEUV_INDICIES,entity,true);
 
     Entity* boundingBoxEntity = addEntity(app, BOUNDING_BOX);
     ASSERT(boundingBoxEntity != NULL, "Failed to create bounding box entity");
     
-    entity->uiComponent->boundingBoxEntityId = boundingBoxEntity->id;
-    ASSERT(entity->uiComponent->boundingBoxEntityId != -1, "Failed to set bounding box entity id");
+    entity->uiComponent->boundingBoxEntity = entity_getRef(boundingBoxEntity);
+    ASSERT(entity->uiComponent->boundingBoxEntity.id != -1, "Failed to set bounding box entity id");
 
     scene_createMesh(app, geometry_rect_outline,position,scale,rotation,&material,GL_LINES,VERTS_COLOR_ONEUV_INDICIES,boundingBoxEntity,true);
 
-    return entity;
+    return entity_getRef(entity);
 }
-
 
 
 /**
  * @brief Create a input field
  * Create a input mesh in ui
  * @param diffuse - color of the rectangle
- * @return int - entity id
+ * @return EntityRef - entity reference
 */
-int ui_createTextInput(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,Entity* parent){
+EntityRef ui_createTextInput(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,int eventType,EntityRef parent){
 
     Entity* entity = addEntity(app, MODEL);
   
@@ -127,33 +145,28 @@ int ui_createTextInput(AppState *app, Material material,vec3 position,vec3 scale
     entity->uiComponent->uiNeedsUpdate = 1;
     entity->uiComponent->eventType = eventType;
     entity->uiComponent->type = UITYPE_INPUT;
-    if(parent != NULL){
-        entity->uiComponent->parent = parent;
-        parent->uiComponent->childCount++;
-        ASSERT(parent->uiComponent->childCount <= MAX_UI_CHILDREN, "Exceeded maximum number of children");
-        parent->uiComponent->children[parent->uiComponent->childCount - 1] = entity->id;
-    }
+    ui_attachToParent(app, entity, parent);
 
     scene_createMesh(app, geometry_rect_3d,position,scale,rotation,&material,GL_TRIANGLES,VERTS_COLOR_ONEUV_INDICIES,entity,true);
 
     Entity* boundingBoxEntity = addEntity(app, BOUNDING_BOX);
     ASSERT(boundingBoxEntity != NULL, "Failed to create bounding box entity");
     
-    entity->uiComponent->boundingBoxEntityId = boundingBoxEntity->id;
-    ASSERT(entity->uiComponent->boundingBoxEntityId != -1, "Failed to set bounding box entity id");
+    entity->uiComponent->boundingBoxEntity = entity_getRef(boundingBoxEntity);
+    ASSERT(entity->uiComponent->boundingBoxEntity.id != -1, "Failed to set bounding box entity id");
 
     scene_createMesh(app, geometry_rect_outline,position,scale,rotation,&material,GL_LINES,VERTS_COLOR_ONEUV_INDICIES,boundingBoxEntity,true); 
 
-    return entity->id;
+    return entity_getRef(entity);
 }
 
 /**
  * @brief Create a text field
  * Create a input mesh in ui
  * @param diffuse - color of the rectangle
- * @return int - entity id
+ * @return EntityRef - entity reference
 */
-int ui_createTextField(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,Entity* parent){
+EntityRef ui_createTextField(AppState *app, Material material,vec3 position,vec3 scale,vec3 rotation, char* text,EntityRef parent){
 
     Entity* entity = addEntity(app, MODEL);
     
@@ -171,33 +184,28 @@ int ui_createTextField(AppState *app, Material material,vec3 position,vec3 scale
     }
     entity->uiComponent->uiNeedsUpdate = 1;
     entity->uiComponent->type = UITYPE_TEXT;
-    if(parent != NULL){
-        entity->uiComponent->parent = parent;
-        parent->uiComponent->childCount++;
-        ASSERT(parent->uiComponent->childCount <= MAX_UI_CHILDREN, "Exceeded maximum number of children");
-        parent->uiComponent->children[parent->uiComponent->childCount - 1] = entity->id;
-    }
+    ui_attachToParent(app, entity, parent);
 
     scene_createMesh(app,geometry_rect_3d,position,scale,rotation,&material,GL_TRIANGLES,VERTS_COLOR_ONEUV_INDICIES,entity,true);
 
     Entity* boundingBoxEntity = addEntity(app, BOUNDING_BOX);
     ASSERT(boundingBoxEntity != NULL, "Failed to create bounding box entity");
     
-    entity->uiComponent->boundingBoxEntityId = boundingBoxEntity->id;
-    ASSERT(entity->uiComponent->boundingBoxEntityId != -1, "Failed to set bounding box entity id");
+    entity->uiComponent->boundingBoxEntity = entity_getRef(boundingBoxEntity);
+    ASSERT(entity->uiComponent->boundingBoxEntity.id != -1, "Failed to set bounding box entity id");
 
     scene_createMesh(app, geometry_rect_outline,position,scale,rotation,&material,GL_LINES,VERTS_COLOR_ONEUV_INDICIES,boundingBoxEntity,true); 
 
-    return entity->id;
+    return entity_getRef(entity);
 }
 
 /**
  * @brief Create a button
  * Create a button mesh in ui
  * @param diffuse - color of the rectangle
- * @return - int entity id
+ * @return EntityRef - entity reference
 */
-int ui_createSlider(AppState *app, Material mat1,Material mat2, vec3 position,vec3 scale,vec3 rotation, EventType eventType, Entity* parent){
+EntityRef ui_createSlider(AppState *app, Material mat1,Material mat2, vec3 position,vec3 scale,vec3 rotation, EventType eventType, EntityRef parent){
   
     Entity* entity = addEntity(app, MODEL);
     // Slider consist of :
@@ -207,8 +215,8 @@ int ui_createSlider(AppState *app, Material mat1,Material mat2, vec3 position,ve
     btnRectanglePosition[0] = position[0];
     btnRectanglePosition[1] = position[1];
     btnRectanglePosition[2] = position[2];
-   // ui_createRectangle(mat1,(vec3){position[0],position[1]+5,position[2]},btnRectangleScale,rotation,NULL);
-   int rangeEntityId = ui_createRectangle(app, mat2, (vec3){position[0],position[1]+(scale[1]/2),position[2]}, (vec3){scale[0],10.0,scale[2]}, rotation, NULL);
+   // ui_createRectangle(mat1,(vec3){position[0],position[1]+5,position[2]},btnRectangleScale,rotation,ENTITY_REF_NONE);
+   EntityRef rangeEntity = ui_createRectangle(app, mat2, (vec3){position[0],position[1]+(scale[1]/2),position[2]}, (vec3){scale[0],10.0,scale[2]}, rotation, ENTITY_REF_NONE);
     // - thin rectangle you slide along
     // - thin rectangle showing "progress" of slide on top of the other thin rectangle.
     // - slider drives a value and can also be driven by that value. Twoway.
@@ -216,7 +224,7 @@ int ui_createSlider(AppState *app, Material mat1,Material mat2, vec3 position,ve
     entity->uiComponent->active = 1;
     entity->uiComponent->eventType = eventType;
     entity->uiComponent->sliderRange = (float)scale[0];
-    entity->uiComponent->sliderRangeEntityId = rangeEntityId;
+    entity->uiComponent->sliderRangeEntity = rangeEntity;
     entity->boundingBoxComponent->active = 1;
     entity->boundingBoxComponent->boundingBox.min[0] = position[0];
     entity->boundingBoxComponent->boundingBox.min[1] = position[1]+5;
@@ -226,30 +234,25 @@ int ui_createSlider(AppState *app, Material mat1,Material mat2, vec3 position,ve
     entity->boundingBoxComponent->boundingBox.max[2] = position[2] + scale[2];
     entity->uiComponent->uiNeedsUpdate = 1;
     entity->uiComponent->type = UITYPE_SLIDER;
-    if(parent != NULL){
-        entity->uiComponent->parent = parent;
-        parent->uiComponent->childCount++;
-        ASSERT(parent->uiComponent->childCount <= MAX_UI_CHILDREN, "Exceeded maximum number of children");
-        parent->uiComponent->children[parent->uiComponent->childCount - 1] = entity->id;
-    }
+    ui_attachToParent(app, entity, parent);
     
    scene_createMesh(app, geometry_rect_3d,(vec3){position[0],position[1]+5,position[2]},btnRectangleScale,rotation,&mat1,GL_TRIANGLES,VERTS_COLOR_ONEUV_INDICIES,entity,true);
 
     Entity* boundingBoxEntity = addEntity(app, BOUNDING_BOX);
     ASSERT(boundingBoxEntity != NULL, "Failed to create bounding box entity");
     
-    entity->uiComponent->boundingBoxEntityId = boundingBoxEntity->id;
-    ASSERT(entity->uiComponent->boundingBoxEntityId != -1, "Failed to set bounding box entity id");
+    entity->uiComponent->boundingBoxEntity = entity_getRef(boundingBoxEntity);
+    ASSERT(entity->uiComponent->boundingBoxEntity.id != -1, "Failed to set bounding box entity id");
 
     scene_createMesh(app, geometry_rect_outline,(vec3){position[0],position[1]+5,position[2]},btnRectangleScale,rotation,&mat2,GL_LINES,VERTS_COLOR_ONEUV_INDICIES,boundingBoxEntity,true); 
 
-    return entity->id;
+    return entity_getRef(entity);
 }
 /**
  * @brief Create a Checkbox
  * Create a button checkbox
 */
-void ui_createCheckbox(AppState *app, Material mat1,Material mat2, vec3 position,vec3 scale,vec3 rotation, int eventType,bool checked,Entity* parent){
+EntityRef ui_createCheckbox(AppState *app, Material mat1,Material mat2, vec3 position,vec3 scale,vec3 rotation, int eventType,bool checked,EntityRef parent){
 
    Entity* entity = addEntity(app, MODEL);
 
@@ -269,25 +272,21 @@ void ui_createCheckbox(AppState *app, Material mat1,Material mat2, vec3 position
     entity->boundingBoxComponent->boundingBox.max[2] = position[2] + scale[2];
     entity->uiComponent->uiNeedsUpdate = 1;
     entity->uiComponent->type = UITYPE_CHECKBOX;
-    entity->uiComponent->checkedEntityId = ui_createRectangle(app, mat2,newPos,newScale,rotation,NULL);
+    entity->uiComponent->checkedEntity = ui_createRectangle(app, mat2,newPos,newScale,rotation,ENTITY_REF_NONE);
     entity->uiComponent->eventType = eventType;
     entity->uiComponent->checked = checked;
-    if(parent != NULL){
-        entity->uiComponent->parent = parent;
-        parent->uiComponent->childCount++;
-        ASSERT(parent->uiComponent->childCount <= MAX_UI_CHILDREN, "Exceeded maximum number of children");
-        parent->uiComponent->children[parent->uiComponent->childCount - 1] = entity->id;
-    } 
+    ui_attachToParent(app, entity, parent); 
     
     scene_createMesh(app, geometry_rect_3d,position,scale,rotation,&mat1,GL_TRIANGLES,VERTS_COLOR_ONEUV_INDICIES,entity,true);
 
     Entity* boundingBoxEntity = addEntity(app, BOUNDING_BOX);
     ASSERT(boundingBoxEntity != NULL, "Failed to create bounding box entity");
     
-    entity->uiComponent->boundingBoxEntityId = boundingBoxEntity->id;
-    ASSERT(entity->uiComponent->boundingBoxEntityId != -1, "Failed to set bounding box entity id");
+    entity->uiComponent->boundingBoxEntity = entity_getRef(boundingBoxEntity);
+    ASSERT(entity->uiComponent->boundingBoxEntity.id != -1, "Failed to set bounding box entity id");
 
     scene_createMesh(app, geometry_rect_outline,position,scale,rotation,&mat2,GL_LINES,VERTS_COLOR_ONEUV_INDICIES,boundingBoxEntity,true); 
+    return entity_getRef(entity);
 }
 
 void onButtonClick(AppState *app) {
@@ -329,8 +328,8 @@ void togglePanel(AppState *app, void *params){
        if(app->entities[i].alive == 1 && app->entities[i].uiComponent->active != 1 && app->entities[i].uiComponent->clicked){
         printf("Sclicked %d \n",app->entities[i].id);
         
-            if(app->entities[i].uiComponent->parent != NULL){
-                printf("parentId %d ",app->entities[i].uiComponent->parent->id);
+            if(getEntity(app, app->entities[i].uiComponent->parent) != NULL){
+                printf("parentId %d ",app->entities[i].uiComponent->parent.id);
             }
        }
     }

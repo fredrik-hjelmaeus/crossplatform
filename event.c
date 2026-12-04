@@ -1,3 +1,4 @@
+#include "ecs-entity.h"
 #include "input-state.h"
 #include "event.h"
 #include "app.h"
@@ -41,11 +42,13 @@ void onDirectionLightChangeX(InputState *inputState, AppState *app, Event event,
     if(app->entities[lightAssoc->sliderEntityId].uiComponent->active){
       Entity* sliderEntity = &app->entities[lightAssoc->sliderEntityId];
       ASSERT(sliderEntity != NULL,"missing slider entity");
-      Entity* sliderBoundingBoxEntity = &app->entities[sliderEntity->uiComponent->boundingBoxEntityId];
+      Entity* sliderBoundingBoxEntity = getEntity(app, sliderEntity->uiComponent->boundingBoxEntity);
+      if(sliderBoundingBoxEntity == NULL) return;
       ASSERT(sliderBoundingBoxEntity != NULL,"missing slider bb entity");
       
       if(entityId == lightAssoc->textInputEntityId){
-        Entity* sliderRangeEntity = &app->entities[sliderEntity->uiComponent->sliderRangeEntityId];
+        Entity* sliderRangeEntity = getEntity(app, sliderEntity->uiComponent->sliderRangeEntity);
+        if(sliderRangeEntity == NULL) return;
         ASSERT(sliderRangeEntity != NULL,"missing slider range entity");
         
 

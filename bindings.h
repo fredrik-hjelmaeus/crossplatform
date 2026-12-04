@@ -3,6 +3,6 @@
 
 #include "app.h"
 
-void bind(AppState *app, int propertyHolderEntityId, int consumerId , int binding);
+void bind(AppState *app, EntityRef propertyHolder, EntityRef consumer, Bindings property);
 
 #endif

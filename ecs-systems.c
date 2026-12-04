@@ -22,12 +22,13 @@ void deleteEntity(Entity* entity);
  * NOTE: Only works in one depth atm, not recursive.
  */
 void toggleChildrenVisibility(AppState *app, int entityId) {
-    Entity* p = app->entities[entityId].uiComponent->parent;
+    Entity* p = getEntity(app, app->entities[entityId].uiComponent->parent);
     if(p == NULL) return;          
     if(p->uiComponent->active && p->uiComponent->childCount > 0) {
         for(int i = 0; i < p->uiComponent->childCount; i++) {
-            if(entityId != p->uiComponent->children[i]){
-                app->entities[p->uiComponent->children[i]].visible = !app->entities[p->uiComponent->children[i]].visible;
+            Entity* child = getEntity(app, p->uiComponent->children[i]);
+            if(child != NULL && entityId != child->id){
+                child->visible = !child->visible;
             }
         }
     }
@@ -405,16 +406,14 @@ void uiPositionSystem(AppState *app){
                 printf("entity id %d\n", app->entities[i].id);
                 printf("bb entity to update %d\n", app->entities[i].uiComponent->boundingBoxEntityId); */
                 
-                // TODO: I dont think this is necessary, we should be able to direct access with i.
-                // Find the bounding box entity and update with new values
-                for(int j = 0; j < MAX_ENTITIES; j++) {
-                    if(app->entities[j].alive == 1 && app->entities[i].uiComponent->boundingBoxEntityId == app->entities[j].id) { 
-                        app->entities[j].transformComponent->position[0] = app->entities[i].transformComponent->position[0];
-                        app->entities[j].transformComponent->position[1] = app->entities[i].transformComponent->position[1];
-                        app->entities[j].transformComponent->scale[0] = app->entities[i].transformComponent->scale[0];
-                        app->entities[j].transformComponent->scale[1] = app->entities[i].transformComponent->scale[1];
-                        app->entities[j].transformComponent->modelNeedsUpdate = 1;
-                    }
+                // Resolve the bounding box reference once before updating it.
+                Entity* boundingBoxEntity = getEntity(app, app->entities[i].uiComponent->boundingBoxEntity);
+                if(boundingBoxEntity != NULL) {
+                    boundingBoxEntity->transformComponent->position[0] = app->entities[i].transformComponent->position[0];
+                    boundingBoxEntity->transformComponent->position[1] = app->entities[i].transformComponent->position[1];
+                    boundingBoxEntity->transformComponent->scale[0] = app->entities[i].transformComponent->scale[0];
+                    boundingBoxEntity->transformComponent->scale[1] = app->entities[i].transformComponent->scale[1];
+                    boundingBoxEntity->transformComponent->modelNeedsUpdate = 1;
                 }
                 app->entities[i].uiComponent->uiNeedsUpdate = 0;
         }
@@ -542,7 +541,8 @@ void uiSliderSystem(InputState *inputState, AppState *app){
           
             // Draggable range
             Entity* focusedEntity = &app->entities[app->focusedEntityId];
-            Entity* sliderRangeEntity = &app->entities[focusedEntity->uiComponent->sliderRangeEntityId];
+            Entity* sliderRangeEntity = getEntity(app, focusedEntity->uiComponent->sliderRangeEntity);
+            if(sliderRangeEntity == NULL) return;
          
             float minRange = sliderRangeEntity->boundingBoxComponent->boundingBox.min[0]; 
             float maxRange = sliderRangeEntity->boundingBoxComponent->boundingBox.max[0]; 
@@ -572,9 +572,8 @@ void uiSliderSystem(InputState *inputState, AppState *app){
 void textCursorSystem(InputState *inputState, AppState *app){
     
     if(app->focusedEntityId != -1){
-        if(app->entities[app->focusedEntityId].uiComponent->type == UITYPE_SLIDER){
-            return;
-        }
+        if(app->entities[app->focusedEntityId].uiComponent->type == UITYPE_SLIDER) return;
+        
         bool cursorExist = app->cursorEntityId != -1;
      //   bool onBlur = !isPointInsideRect(app->entities[app->focusedEntityId].uiComponent->boundingBox, (vec2){ inputState->mouseXpos, inputState->mouseYpos});
 
@@ -683,13 +682,20 @@ void textCursorSystem(InputState *inputState, AppState *app){
                 app->entities[app->focusedEntityId].boundingBoxComponent, 
                 inputState->mouseXpos
             );
-            printf("closest letter position x %f\n", closestLetter.position.x);
-            printf("closest letter position y %f\n", closestLetter.position.y);
+
             SDLVector2 sdlVec;
             sdlVec.x = closestLetter.position.x;
             sdlVec.y = closestLetter.position.y;         
             UIVector2 uiVec = convertSDLToUI(sdlVec,width,height);
-            app->cursorEntityId = ui_createRectangle(app, app->materials[0], (vec3){uiVec.x, uiVec.y, 2.0f}, (vec3){1.5f, (float)app->fontSize*0.75f, 5.0f}, (vec3){0.0f, 0.0f, 0.0f},NULL);
+            EntityRef cursor = ui_createRectangle(
+                app, 
+                app->materials[0], 
+                (vec3){uiVec.x, uiVec.y, 2.0f}, 
+                (vec3){1.5f, (float)app->fontSize*0.75f, 5.0f}, 
+                (vec3){0.0f, 0.0f, 0.0f},
+                ENTITY_REF_NONE
+            );
+            app->cursorEntityId = cursor.id;
         }
         
     }else{
@@ -773,14 +779,16 @@ void uiCheckboxSystem(RenderState *renderState, AppState *app){
             && app->entities[i].uiComponent->type == UITYPE_CHECKBOX
             && app->entities[i].uiComponent->clicked
             ){
+                Entity* checkedEntity = getEntity(app, app->entities[i].uiComponent->checkedEntity);
+                if(checkedEntity == NULL) continue;
                 if(app->entities[i].uiComponent->checked){
                     app->entities[i].uiComponent->checked = false;
-                    app->entities[app->entities[i].uiComponent->checkedEntityId].materialComponent->diffuse.g = flatColorUiDarkGrayMat.diffuse.g;
+                    checkedEntity->materialComponent->diffuse.g = flatColorUiDarkGrayMat.diffuse.g;
                     printf("unchecked \n");
                    
                 }else {
                     app->entities[i].uiComponent->checked = true;
-                    app->entities[app->entities[i].uiComponent->checkedEntityId].materialComponent->diffuse.g = 1.0;
+                    checkedEntity->materialComponent->diffuse.g = 1.0;
                     renderState->shadows = true;
                     printf("checked \n");
                   
@@ -798,10 +806,12 @@ void uiCheckboxSystem(RenderState *renderState, AppState *app){
                 && app->entities[i].uiComponent->active
                 && app->entities[i].uiComponent->type == UITYPE_CHECKBOX
             ){
+                Entity* checkedEntity = getEntity(app, app->entities[i].uiComponent->checkedEntity);
+                if(checkedEntity == NULL) continue;
                 if(app->entities[i].uiComponent->checked){
-                    app->entities[app->entities[i].uiComponent->checkedEntityId].materialComponent->diffuse.g = 1.0;
+                    checkedEntity->materialComponent->diffuse.g = 1.0;
                 }else {
-                    app->entities[app->entities[i].uiComponent->checkedEntityId].materialComponent->diffuse.g = flatColorUiDarkGrayMat.diffuse.g;
+                    checkedEntity->materialComponent->diffuse.g = flatColorUiDarkGrayMat.diffuse.g;
                    
                 }
             }
@@ -863,21 +873,21 @@ void inspectorSystem(AppState *app)
     {
         if(app->entities[i].inspectorComponent->active && app->entities[i].inspectorComponent->shown)
         {
-            if(app->entities[i].lightComponent->active && app->entities[i].inspectorComponent->panelEntityId == -1)
+            if(app->entities[i].lightComponent->active && getEntity(app, app->entities[i].inspectorComponent->panelEntity) == NULL)
             {
                 
-                Entity* lightPanel = ui_createPanel(
+                EntityRef lightPanel = ui_createPanel(
                     app, 
                     uiBoundingBoxMat,
                     (vec3){545.0f, panelYstart, 3.0f}, 
                     (vec3){250.0f, panelHeight, 1.0f},
                     (vec3){0.0f, 0.0f, 0.0f},
-                    NULL
+                    ENTITY_REF_NONE
                 );
               
-                app->entities[i].inspectorComponent->panelEntityId = lightPanel->id;
+                app->entities[i].inspectorComponent->panelEntity = lightPanel;
                 
-                Entity* panelToggleBtn = ui_createButton(
+                EntityRef panelToggleBtn = ui_createButton(
                     app, 
                     flatColorUiGrayMat, 
                     (vec3){545.0f, panelYstart, 0.0f}, 
@@ -888,7 +898,7 @@ void inspectorSystem(AppState *app)
                     lightPanel
                 );
 
-                bind(app,lightPanel->id, panelToggleBtn->id, PROPERTY_UI_EXPAND);
+                bind(app,lightPanel, panelToggleBtn, PROPERTY_UI_EXPAND);
 
                 ui_createTextField(
                     app, 
@@ -920,7 +930,7 @@ void inspectorSystem(AppState *app)
                     "ambient",
                     lightPanel
                 );
-                EntityId ambientRed = ui_createTextInput(
+                EntityRef ambientRed = ui_createTextInput(
                     app,
                     textInputUiMat, 
                     (vec3){630.0f, panelYstart + 50.0f, 1.0f}, 
@@ -930,7 +940,7 @@ void inspectorSystem(AppState *app)
                     EVENT_NUMBER_INPUT,
                     lightPanel
                 );
-                bind(app,app->entities[i].id, ambientRed, PROPERTY_MATERIAL_AMBIENT_RED);
+                bind(app,entity_getRef(&app->entities[i]), ambientRed, PROPERTY_MATERIAL_AMBIENT_RED);
                 ui_createTextField(
                     app, 
                     flatColorUiDarkGrayMat, 
@@ -961,66 +971,59 @@ void bindingSystem(AppState *app)
 {
     if(app->wasPressedThisFrameId != -1 && app->entities[app->wasPressedThisFrameId].bindingComponent->active)
     {
-        if(app->entities[app->wasPressedThisFrameId].bindingComponent->property == PROPERTY_UI_EXPAND)
+        Entity* consumer = &app->entities[app->wasPressedThisFrameId];
+        Entity* propertyHolder = getEntity(app, consumer->bindingComponent->propertyHolder);
+        if(propertyHolder != NULL && propertyHolder->uiComponent->active &&
+           consumer->bindingComponent->property == PROPERTY_UI_EXPAND)
         {
-            app->entities[app->entities[app->wasPressedThisFrameId].bindingComponent->propertyHolderEntityId].uiComponent->checked = app->entities[app->wasPressedThisFrameId].uiComponent->clicked;
-            if(!app->entities[app->wasPressedThisFrameId].uiComponent->parent){
-                printf("no parent to toggle panel on \n");
-                return;
+            propertyHolder->uiComponent->checked = consumer->uiComponent->clicked;
+            if(getEntity(app, consumer->uiComponent->parent) != NULL){
+                printf("trying to toggle panel \n");
+                toggleChildrenVisibility(app, consumer->id);
             }
-            printf("trying to toggle panel \n");
-            toggleChildrenVisibility(app, app->wasPressedThisFrameId);
         }
     }
     if(app->wasHoveredThisFrameId != -1 && app->entities[app->wasHoveredThisFrameId].bindingComponent->active)
     {
-        if(app->entities[app->wasHoveredThisFrameId].bindingComponent->property == PROPERTY_UI_EXPAND)
+        Entity* consumer = &app->entities[app->wasHoveredThisFrameId];
+        Entity* propertyHolder = getEntity(app, consumer->bindingComponent->propertyHolder);
+        if(propertyHolder != NULL && propertyHolder->uiComponent->active &&
+           consumer->bindingComponent->property == PROPERTY_UI_EXPAND)
         {
-            app->entities[app->entities[app->wasHoveredThisFrameId].bindingComponent->propertyHolderEntityId].uiComponent->hovered = app->entities[app->wasHoveredThisFrameId].uiComponent->hovered;
-            /* if(!app->entities[app->wasHoveredThisFrameId].uiComponent->parent){
-                printf("no parent to toggle panel on \n");
-                return;
-                //continue;
-            } */
+            propertyHolder->uiComponent->hovered = consumer->uiComponent->hovered;
             printf("hover panel \n");
             changeCursor(SDL_SYSTEM_CURSOR_HAND);
         }
     }
     if(app->wasUnhoveredThisFrameId != -1 && app->entities[app->wasUnhoveredThisFrameId].bindingComponent->active)
     {
-        if(app->entities[app->wasUnhoveredThisFrameId].bindingComponent->property == PROPERTY_UI_EXPAND)
+        Entity* consumer = &app->entities[app->wasUnhoveredThisFrameId];
+        Entity* propertyHolder = getEntity(app, consumer->bindingComponent->propertyHolder);
+        if(propertyHolder != NULL && propertyHolder->uiComponent->active &&
+           consumer->bindingComponent->property == PROPERTY_UI_EXPAND)
         {
-            app->entities[app->entities[app->wasUnhoveredThisFrameId].bindingComponent->propertyHolderEntityId].uiComponent->hovered = app->entities[app->wasUnhoveredThisFrameId].uiComponent->hovered;
-            /* if(!app->entities[app->wasUnhoveredThisFrameId].uiComponent->parent){
-                printf("no parent to toggle panel on \n");
-                return;
-                //continue;
-            } */
+            propertyHolder->uiComponent->hovered = consumer->uiComponent->hovered;
             printf("un-hover panel \n");
             changeCursor(SDL_SYSTEM_CURSOR_ARROW);
         }
     }
     for(int i = 0; i < MAX_ENTITIES; i++)
     {
-        if(app->entities[i].alive && app->entities[i].bindingComponent->active)
+        if(app->entities[i].alive && app->entities[i].bindingComponent->active &&
+           app->entities[i].uiComponent->active)
         {
-            if(app->entities[i].bindingComponent->property == PROPERTY_MATERIAL_AMBIENT_RED)
+            BindingComponent* binding = app->entities[i].bindingComponent;
+            if(binding->property == PROPERTY_MATERIAL_AMBIENT_RED)
             {
-                if(app->entities[i].bindingComponent->propertyHolderEntityId)
+                Entity* propertyHolder = getEntity(app, binding->propertyHolder);
+                if(propertyHolder != NULL && propertyHolder->lightComponent->active)
                 {
-                    if(app->entities[app->entities[i].bindingComponent->propertyHolderEntityId].alive)
-                    {
-                            // Atm we assume consumerId has a uiComponent active
-                            Color *ambient = &app->entities[app->entities[i].bindingComponent->propertyHolderEntityId]
-                            .lightComponent->ambient;
-
-                            ambient->r = strtof(app->entities[i].uiComponent->text, NULL);
-                            
-                    }
+                    Color* ambient = &propertyHolder->lightComponent->ambient;
+                    ambient->r = strtof(app->entities[i].uiComponent->text, NULL);
                 }
             }
         }
-    } 
+    }
 }
 
 void pickSystem(InputState *inputState, AppState *app)
