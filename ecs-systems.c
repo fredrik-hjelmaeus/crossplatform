@@ -511,7 +511,7 @@ void hoverAndClickSystem(InputState *inputState, AppState *app){
                             }
                         
                             // Actions when clicked
-                            if(app->entities[i].uiComponent->eventType == EVENT_TOGGLE_CAST_SHADOW) printf("toggle cast shadow \n");
+                           // if(app->entities[i].uiComponent->eventType == EVENT_TOGGLE_CAST_SHADOW) printf("toggle cast shadow \n");
                         }
                     
                     } else {
@@ -769,56 +769,60 @@ void debugSystem(RenderState *renderState){
        
 }
 
-void uiCheckboxSystem(RenderState *renderState, AppState *app){
+void uiCheckboxSystem(AppState *app){
 
-    for(int i = 0; i < MAX_ENTITIES; i++){
-        if(
-            app->entities[i].alive 
-            && app->entities[i].visible 
-            && app->entities[i].uiComponent->active
-            && app->entities[i].uiComponent->type == UITYPE_CHECKBOX
-            && app->entities[i].uiComponent->clicked
-            ){
-                Entity* checkedEntity = getEntity(app, app->entities[i].uiComponent->checkedEntity);
-                if(checkedEntity == NULL) continue;
-                if(app->entities[i].uiComponent->checked){
-                    app->entities[i].uiComponent->checked = false;
-                    checkedEntity->materialComponent->diffuse.g = flatColorUiDarkGrayMat.diffuse.g;
-                    printf("unchecked \n");
-                   
-                }else {
-                    app->entities[i].uiComponent->checked = true;
-                    checkedEntity->materialComponent->diffuse.g = 1.0;
-                    renderState->shadows = true;
-                    printf("checked \n");
-                  
-                }
-            }
-    }
+    // Unhover
+    EntityId unhoveredId = app->wasUnhoveredThisFrameId;
+    if(unhoveredId >= 0 && unhoveredId < MAX_ENTITIES)
+    {
+        Entity* ent = &app->entities[unhoveredId];
+        UIComponent* ui = ent->uiComponent;
 
-    static bool firstRun = true;
-
-    if (firstRun) {
-        for(int i = 0; i < MAX_ENTITIES; i++){
-            if(
-                app->entities[i].alive 
-                && app->entities[i].visible 
-                && app->entities[i].uiComponent->active
-                && app->entities[i].uiComponent->type == UITYPE_CHECKBOX
-            ){
-                Entity* checkedEntity = getEntity(app, app->entities[i].uiComponent->checkedEntity);
-                if(checkedEntity == NULL) continue;
-                if(app->entities[i].uiComponent->checked){
-                    checkedEntity->materialComponent->diffuse.g = 1.0;
-                }else {
-                    checkedEntity->materialComponent->diffuse.g = flatColorUiDarkGrayMat.diffuse.g;
-                   
-                }
-            }
+        if(ent->alive && ui->active && ui->type == UITYPE_CHECKBOX)
+        {
+            ui->hovered = false;
+            ent->materialComponent->diffuse.r = flatColorUiGrayMat.diffuse.r;
+            ent->materialComponent->diffuse.g = flatColorUiGrayMat.diffuse.g;
+            ent->materialComponent->diffuse.b = flatColorUiGrayMat.diffuse.b;
         }
+    }
+    
+    // Hover & mouse down select toggle
+    EntityId id = app->wasPressedThisFrameId != -1 ? app->wasPressedThisFrameId : app->wasHoveredThisFrameId;
+    if(id < 0 || id > MAX_ENTITIES) return;
 
-        firstRun = false;
-    } 
+    Entity* ent = &app->entities[id];
+    UIComponent* ui = ent->uiComponent;
+    
+    if(ui->type != UITYPE_CHECKBOX) return;
+
+    // Mouse down
+    if(app->wasPressedThisFrameId == id)
+    {
+        Entity* checkedEntity = getEntity(app, ui->checkedEntity);
+        if(checkedEntity == NULL) return;
+    
+        if(ui->checked)
+        {
+            checkedEntity->materialComponent->diffuse.g = flatColorUiDarkGrayMat.diffuse.g;
+            ui->checked = false;
+        }
+        else
+        {
+            checkedEntity->materialComponent->diffuse.g = 1.0;
+            ui->checked = true;
+        }
+    }
+    
+    // Hover
+    if(app->wasHoveredThisFrameId == id)
+    {
+        ui->hovered = true;
+        ent->materialComponent->diffuse.r = flatColorUiGrayMat.diffuse.r + 0.25;
+        ent->materialComponent->diffuse.g = flatColorUiGrayMat.diffuse.g + 0.25;
+        ent->materialComponent->diffuse.b = flatColorUiGrayMat.diffuse.b + 0.25;
+    }
+    
 }
 
 void helperSystem(AppState *app){
@@ -873,9 +877,13 @@ void inspectorSystem(AppState *app)
     {
         if(app->entities[i].inspectorComponent->active && app->entities[i].inspectorComponent->shown)
         {
-            if(app->entities[i].lightComponent->active && getEntity(app, app->entities[i].inspectorComponent->panelEntity) == NULL)
+            if(
+                app->entities[i].lightComponent->active && 
+                getEntity(app, app->entities[i].inspectorComponent->panelEntity) == NULL
+            )
             {
-                
+                Entity *entity = &app->entities[i];
+
                 EntityRef lightPanel = ui_createPanel(
                     app, 
                     uiBoundingBoxMat,
@@ -885,7 +893,7 @@ void inspectorSystem(AppState *app)
                     ENTITY_REF_NONE
                 );
               
-                app->entities[i].inspectorComponent->panelEntity = lightPanel;
+                entity->inspectorComponent->panelEntity = lightPanel;
                 
                 EntityRef panelToggleBtn = ui_createButton(
                     app, 
@@ -909,18 +917,20 @@ void inspectorSystem(AppState *app)
                     "castShadows",
                     lightPanel
                 );
-                char* castShadowsState = app->entities[i].lightComponent->castShadows ? "true" : "false";
-                ui_createTextField(
-                    app, 
-                    flatColorUiDarkGrayMat, 
+                //char* castShadowsState = entity->lightComponent->castShadows ? "true" : "false";
+                EntityRef checkbox = ui_createCheckbox(
+                    app,
+                    flatColorUiGrayMat,
+                    flatColorUiDarkGrayMat,
                     (vec3){650.0f, panelYstart + 30.0f, 1.0f},
-                    (vec3){75.0f,  20.0f, 1.0f}, 
+                    (vec3){20.0f,  20.0f, 1.0f}, 
                     (vec3){0.0f, 0.0f, 0.0f}, 
-                    castShadowsState,
+                    EVENT_CHECKBOX,
+                    true,
                     lightPanel
                 );
+                bind(app, entity_getRef(entity),checkbox, PROPERTY_LIGHT_CAST_SHADOWS);
 
-                //Color ambient = app->entities[i].lightComponent->ambient;
                  ui_createTextField(
                     app, 
                     flatColorUiDarkGrayMat, 
@@ -930,35 +940,50 @@ void inspectorSystem(AppState *app)
                     "ambient",
                     lightPanel
                 );
+
+                Color ambient = entity->lightComponent->ambient;
+                char ambientRedText[32];
+                snprintf(ambientRedText, sizeof(ambientRedText), "%.2f", ambient.r);
                 EntityRef ambientRed = ui_createTextInput(
                     app,
                     textInputUiMat, 
                     (vec3){630.0f, panelYstart + 50.0f, 1.0f}, 
                     (vec3){60.0f, 25.0f, 1.0f}, 
                     (vec3){0.0f, 0.0f, 0.0f}, 
-                    "0.0",
+                    ambientRedText,
                     EVENT_NUMBER_INPUT,
                     lightPanel
                 );
-                bind(app,entity_getRef(&app->entities[i]), ambientRed, PROPERTY_MATERIAL_AMBIENT_RED);
-                ui_createTextField(
-                    app, 
-                    flatColorUiDarkGrayMat, 
-                    (vec3){695.0f, panelYstart + 50.0f, 1.0f},
-                    (vec3){40.0f,  20.0f, 1.0f}, 
+                bind(app,entity_getRef(entity), ambientRed, PROPERTY_MATERIAL_AMBIENT_RED);
+
+                char ambientGreenText[32];
+                snprintf(ambientGreenText, sizeof(ambientGreenText), "%.2f", ambient.g);
+                EntityRef ambientGreen = ui_createTextInput(
+                    app,
+                    textInputUiMat, 
+                    (vec3){690.0f, panelYstart + 50.0f, 1.0f}, 
+                    (vec3){60.0f, 25.0f, 1.0f}, 
                     (vec3){0.0f, 0.0f, 0.0f}, 
-                    "0.0",
+                    ambientGreenText,
+                    EVENT_NUMBER_INPUT,
                     lightPanel
                 );
-                ui_createTextField(
-                    app, 
-                    flatColorUiDarkGrayMat, 
-                    (vec3){740.0f, panelYstart + 50.0f, 1.0f},
-                    (vec3){40.0f,  20.0f, 1.0f}, 
+                bind(app,entity_getRef(entity), ambientGreen, PROPERTY_MATERIAL_AMBIENT_GREEN);
+
+                char ambientBlueText[32];
+                snprintf(ambientBlueText, sizeof(ambientBlueText), "%.2f", ambient.b);
+                EntityRef ambientBlue = ui_createTextInput(
+                    app,
+                    textInputUiMat, 
+                    (vec3){750.0f, panelYstart + 50.0f, 1.0f}, 
+                    (vec3){60.0f, 25.0f, 1.0f}, 
                     (vec3){0.0f, 0.0f, 0.0f}, 
-                    "0.0",
+                    ambientBlueText,
+                    EVENT_NUMBER_INPUT,
                     lightPanel
                 );
+                bind(app,entity_getRef(entity), ambientBlue, PROPERTY_MATERIAL_AMBIENT_BLUE);
+               
 
                 // Update positions for next panel
                 panelYstart += (panelHeight + 5.0f); 
@@ -973,14 +998,32 @@ void bindingSystem(AppState *app)
     {
         Entity* consumer = &app->entities[app->wasPressedThisFrameId];
         Entity* propertyHolder = getEntity(app, consumer->bindingComponent->propertyHolder);
-        if(propertyHolder != NULL && propertyHolder->uiComponent->active &&
-           consumer->bindingComponent->property == PROPERTY_UI_EXPAND)
+        if(propertyHolder != NULL)
         {
-            propertyHolder->uiComponent->checked = consumer->uiComponent->clicked;
-            if(getEntity(app, consumer->uiComponent->parent) != NULL){
-                printf("trying to toggle panel \n");
-                toggleChildrenVisibility(app, consumer->id);
+            
+            switch(consumer->bindingComponent->property)
+            {
+                case PROPERTY_UI_EXPAND: 
+                    propertyHolder->uiComponent->checked = consumer->uiComponent->clicked;
+                    if(getEntity(app, consumer->uiComponent->parent) != NULL){
+                        toggleChildrenVisibility(app, consumer->id);
+                    }
+                break;
+
+                case PROPERTY_LIGHT_CAST_SHADOWS:
+                    if(consumer->uiComponent->checked)
+                    {
+                        propertyHolder->lightComponent->castShadows = true;
+                    }
+                    else
+                    {
+                        propertyHolder->lightComponent->castShadows = false;
+                    }
+                break;
+
+                default: break;
             }
+            
         }
     }
     if(app->wasHoveredThisFrameId != -1 && app->entities[app->wasHoveredThisFrameId].bindingComponent->active)
@@ -1022,6 +1065,24 @@ void bindingSystem(AppState *app)
                     ambient->r = strtof(app->entities[i].uiComponent->text, NULL);
                 }
             }
+            if(binding->property == PROPERTY_MATERIAL_AMBIENT_GREEN)
+            {
+                Entity* propertyHolder = getEntity(app, binding->propertyHolder);
+                if(propertyHolder != NULL && propertyHolder->lightComponent->active)
+                {
+                    Color* ambient = &propertyHolder->lightComponent->ambient;
+                    ambient->g = strtof(app->entities[i].uiComponent->text, NULL);
+                }
+            }
+            if(binding->property == PROPERTY_MATERIAL_AMBIENT_BLUE)
+            {
+                Entity* propertyHolder = getEntity(app, binding->propertyHolder);
+                if(propertyHolder != NULL && propertyHolder->lightComponent->active)
+                {
+                    Color* ambient = &propertyHolder->lightComponent->ambient;
+                    ambient->b = strtof(app->entities[i].uiComponent->text, NULL);
+                }
+            }
         }
     }
 }
@@ -1038,6 +1099,7 @@ void pickSystem(InputState *inputState, AppState *app)
             app->entities[i].alive && 
             app->entities[i].visible && 
             app->entities[i].uiComponent->active == 1 &&
+            app->entities[i].uiComponent->type != UITYPE_NONE && // pick only on ui elements
             app->entities[i].transformComponent->active == 1 && 
             app->entities[i].boundingBoxComponent->active == 1 && 
             app->views.ui.isMousePointerWithin && 

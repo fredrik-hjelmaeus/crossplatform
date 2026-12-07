@@ -18,6 +18,9 @@ typedef struct EntityRef {
 typedef enum {
     PROPERTY_UI_EXPAND = 0,
     PROPERTY_MATERIAL_AMBIENT_RED = 1,
+    PROPERTY_MATERIAL_AMBIENT_GREEN = 2,
+    PROPERTY_MATERIAL_AMBIENT_BLUE = 3,
+    PROPERTY_LIGHT_CAST_SHADOWS = 4,
 } Bindings;
 
 enum Tag {

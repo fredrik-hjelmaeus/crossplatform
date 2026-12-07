@@ -249,7 +249,7 @@ void scene_init(RenderState *renderState, AppState *app){
     
 
     // Setup associations
-   /*  LightDirectionAssociation* lightAssociation = (LightDirectionAssociation*)malloc(sizeof(LightDirectionAssociation));
+  /*LightDirectionAssociation* lightAssociation = (LightDirectionAssociation*)malloc(sizeof(LightDirectionAssociation));
     lightAssociation->lightEntityId = lightId;
     lightAssociation->sliderEntityId = sliderId;
     lightAssociation->textInputEntityId = textInputId;

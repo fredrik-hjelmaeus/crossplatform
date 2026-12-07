@@ -28,6 +28,7 @@ struct DirLight {
     vec3 ambient;
     vec3 diffuse;
     vec3 specular;
+    bool castShadows;
 };
 
 struct PointLight {
@@ -59,7 +60,6 @@ uniform PointLight pointLights[1];
 uniform vec3 viewPos;
 uniform bool blinn;
 uniform bool gamma;
-uniform bool castShadows;
 uniform sampler2D shadowMap;
 uniform samplerCube cubeShadowMap;
 uniform float far_plane;
@@ -155,7 +155,8 @@ vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir,int 
     specular *= attenuation * intensity;
 
     // shadow
-    float shadow = castShadows ? calcShadow(FragPosLightSpace[lightIndex], normal, lightDir, shadowMap) : 1.0;
+    //float shadow = castShadows ? calcShadow(FragPosLightSpace[lightIndex], normal, lightDir, shadowMap) : 1.0;
+    float shadow = calcShadow(FragPosLightSpace[lightIndex], normal, lightDir, shadowMap);
 
     if (shadow < 0.0) {
         return vec3(1.0, 0.0, 0.0); // Red for debug
@@ -203,9 +204,9 @@ vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir,int lightIndex)
          diffuse = light.diffuse * diff * material.diffuseColor.rgb;
          specular = light.specular * spec * material.diffuseColor.rgb;
     }
+
   
-   //float shadow =  castShadows ? calcShadow(FragPosLightSpace[lightIndex], normal, lightDir, shadowMap) : 1.0;
-   float shadow = calcShadow(FragPosLightSpace[lightIndex], normal, lightDir, shadowMap);
+   float shadow = light.castShadows ? calcShadow(FragPosLightSpace[lightIndex], normal, lightDir, shadowMap) : 1.0;
 
    return (ambient + (1.0 - shadow) * (diffuse + specular));
 } 
@@ -253,7 +254,8 @@ vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir,in
     specular *= attenuation;
 
     // shadow
-    float shadow = castShadows ? calcCubeShadow(fragPos,light.position,far_plane,cubeShadowMap) : 1.0;
+    //float shadow = castShadows ? calcCubeShadow(fragPos,light.position,far_plane,cubeShadowMap) : 1.0;
+    float shadow = calcCubeShadow(fragPos,light.position,far_plane,cubeShadowMap);
 
     return (ambient + (1.0 - shadow) * (diffuse + specular));
 }

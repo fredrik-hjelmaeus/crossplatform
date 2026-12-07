@@ -104,6 +104,7 @@ void update(InputState *inputState, RenderState *renderState, AppState *app){
     // Systems
     cameraSystem(inputState, app);
     processEvents(inputState, app);
+    inspectorSystem(app);
     uiPositionSystem(app);
     pickSystem(inputState, app);
     hoverSystem(app);
@@ -112,11 +113,10 @@ void update(InputState *inputState, RenderState *renderState, AppState *app){
     uiInputSystem(inputState, app);
     //hoverAndClickSystem(inputState, app);
     uiSliderSystem(inputState, app);
-    uiCheckboxSystem(renderState, app);
+    uiCheckboxSystem(app);
     textCursorSystem(inputState, app);
     movementSystem(app);
     helperSystem(app);
-    inspectorSystem(app);
     modelSystem(app);
     bindingSystem(app);
     inputState->prevMouseLeftDown = inputState->mouseLeftButtonPressed;

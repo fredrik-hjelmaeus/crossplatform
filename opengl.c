@@ -337,13 +337,13 @@ failure:
 Shaders initShaders(void)
 {
     Shaders shaders = {0};
-    shaders.mesh = opengl_setupMaterial("shaders/mesh_vertex.glsl", "shaders/mesh_fragment.glsl");
+    shaders.mesh  = opengl_setupMaterial("shaders/mesh_vertex.glsl", "shaders/mesh_fragment.glsl");
     shaders.bevel = opengl_setupMaterial("shaders/mesh_bevel_line_vertex.glsl","shaders/line_fragment.glsl");
     shaders.light = opengl_setupMaterial("shaders/light_vertex.glsl", "shaders/light_fragment.glsl");
-    shaders.line = opengl_setupMaterial("shaders/mesh_line_vertex.glsl", "shaders/line_fragment.glsl");
-    shaders.ui = opengl_setupMaterial("shaders/ui_vertex.glsl", "shaders/ui_fragment.glsl");
-    shaders.text = opengl_setupMaterial("shaders/text_vertex.glsl", "shaders/text_fragment.glsl");
-    shaders.point =  opengl_setupMaterial("shaders/point_vertex.glsl", "shaders/point_fragment.glsl");
+    shaders.line  = opengl_setupMaterial("shaders/mesh_line_vertex.glsl", "shaders/line_fragment.glsl");
+    shaders.ui    = opengl_setupMaterial("shaders/ui_vertex.glsl", "shaders/ui_fragment.glsl");
+    shaders.text  = opengl_setupMaterial("shaders/text_vertex.glsl", "shaders/text_fragment.glsl");
+    shaders.point = opengl_setupMaterial("shaders/point_vertex.glsl", "shaders/point_fragment.glsl");
     shaders.depth = opengl_setupMaterial("shaders/depthMapBuffer_vert.glsl", "shaders/depthMapBuffer_frag.glsl");
     ASSERT(shaders.mesh && shaders.bevel && shaders.light && shaders.line &&
            shaders.ui && shaders.text && shaders.point && shaders.depth,
@@ -537,7 +537,15 @@ void initializeShaderProgram(ShaderProgram* shaderProgram, const char* vertexPat
     shaderProgram->texture1Loc = glGetUniformLocation(shaderProgram->shaderProgram, "texture1");
 }
  */
-void renderMesh(RenderState *renderState, AppState *app, GpuData* buffer,TransformComponent* transformComponent, Camera* camera,MaterialComponent* material) {
+void renderMesh(
+    RenderState *renderState, 
+    AppState *app, 
+    GpuData* buffer,
+    TransformComponent* transformComponent, 
+    Camera* camera,
+    MaterialComponent* material
+) 
+{
  
     // Check if camera is NULL
     if (camera == NULL) {
@@ -555,9 +563,8 @@ void renderMesh(RenderState *renderState, AppState *app, GpuData* buffer,Transfo
 
     GLint hasDiffuseMapLocation = glGetUniformLocation(buffer->shaderProgram, "material.hasDiffuseMap");
     if(material->isPostProcessMaterial){
-        if(!renderState->showDepthMap){
-            return;
-        }
+        if(!renderState->showDepthMap) return;
+        
         material->diffuseMap = renderState->depthMap;
     }
     if (material->material_flags & MATERIAL_DIFFUSEMAP_ENABLED) {
@@ -626,8 +633,8 @@ void renderMesh(RenderState *renderState, AppState *app, GpuData* buffer,Transfo
 
       //  printf("lightEntity->lightComponent->castShadows %d %d \n",lightEntity->id,lightEntity->lightComponent->castShadows);
         
-        GLint castShadowLocation = glGetUniformLocation(buffer->shaderProgram, "castShadows");
-        glUniform1i(castShadowLocation,lightEntity->lightComponent->castShadows); 
+       // GLint castShadowLocation = glGetUniformLocation(buffer->shaderProgram, "castShadows");
+       // glUniform1i(castShadowLocation,lightEntity->lightComponent->castShadows); 
         
         
         if(lightType == SPOT){
@@ -688,6 +695,10 @@ void renderMesh(RenderState *renderState, AppState *app, GpuData* buffer,Transfo
             spotLightCount++;
         }
         if(lightType == DIRECTIONAL){
+            // Set cast shadows uniform
+            GLint castShadowLocation = glGetUniformLocation(buffer->shaderProgram, "dirLight.castShadows");
+            glUniform1i(castShadowLocation,lightEntity->lightComponent->castShadows); 
+
              // Set lightColor uniform
             GLint lightColorLocation = glGetUniformLocation(buffer->shaderProgram, "lightColor");
             glUniform3f(lightColorLocation, 1.0f,0.0f,0.0f);

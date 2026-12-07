@@ -251,17 +251,28 @@ EntityRef ui_createSlider(AppState *app, Material mat1,Material mat2, vec3 posit
 /**
  * @brief Create a Checkbox
  * Create a button checkbox
+ * @param mat1 outline & bg
+ * @param mat2 check-rutan
 */
-EntityRef ui_createCheckbox(AppState *app, Material mat1,Material mat2, vec3 position,vec3 scale,vec3 rotation, int eventType,bool checked,EntityRef parent){
+EntityRef ui_createCheckbox(
+    AppState *app, 
+    Material mat1,
+    Material mat2, 
+    vec3 position,
+    vec3 scale,
+    vec3 rotation, 
+    int eventType,
+    bool checked,
+    EntityRef parent
+){
 
    Entity* entity = addEntity(app, MODEL);
 
    float borderLine = 4.0;
    int depth = 2;
-   vec3 newPos = { position[0]+borderLine*0.5, position[1]+borderLine*0.5, position[2]+depth };
+   vec3 newPos = { position[0]+borderLine* 0.5, position[1]+borderLine*0.5, position[2]+depth };
    vec3 newScale = { scale[0] - borderLine , scale[1] - borderLine , scale[2] };
    
-    
     entity->uiComponent->active = 1;
     entity->boundingBoxComponent->active = 1;
     entity->boundingBoxComponent->boundingBox.min[0] = position[0];
@@ -272,20 +283,51 @@ EntityRef ui_createCheckbox(AppState *app, Material mat1,Material mat2, vec3 pos
     entity->boundingBoxComponent->boundingBox.max[2] = position[2] + scale[2];
     entity->uiComponent->uiNeedsUpdate = 1;
     entity->uiComponent->type = UITYPE_CHECKBOX;
+
+    if(checked)
+    {
+        mat2.diffuse.g = 1.0;
+    }
+
     entity->uiComponent->checkedEntity = ui_createRectangle(app, mat2,newPos,newScale,rotation,ENTITY_REF_NONE);
+    
     entity->uiComponent->eventType = eventType;
     entity->uiComponent->checked = checked;
     ui_attachToParent(app, entity, parent); 
     
-    scene_createMesh(app, geometry_rect_3d,position,scale,rotation,&mat1,GL_TRIANGLES,VERTS_COLOR_ONEUV_INDICIES,entity,true);
+    scene_createMesh(
+        app, 
+        geometry_rect_3d,
+        position,
+        scale,
+        rotation,
+        &mat1,
+        GL_TRIANGLES,
+        VERTS_COLOR_ONEUV_INDICIES,
+        entity,
+        true
+    );
 
+    //
+    // Bounding box entity
+    //
     Entity* boundingBoxEntity = addEntity(app, BOUNDING_BOX);
     ASSERT(boundingBoxEntity != NULL, "Failed to create bounding box entity");
     
     entity->uiComponent->boundingBoxEntity = entity_getRef(boundingBoxEntity);
     ASSERT(entity->uiComponent->boundingBoxEntity.id != -1, "Failed to set bounding box entity id");
 
-    scene_createMesh(app, geometry_rect_outline,position,scale,rotation,&mat2,GL_LINES,VERTS_COLOR_ONEUV_INDICIES,boundingBoxEntity,true); 
+    scene_createMesh(
+        app, 
+        geometry_rect_outline,
+        position,scale,rotation,
+        &mat2,
+        GL_LINES,
+        VERTS_COLOR_ONEUV_INDICIES,
+        boundingBoxEntity,
+        true
+    );  
+
     return entity_getRef(entity);
 }
 

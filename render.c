@@ -209,8 +209,6 @@ void render(RenderState *renderState, AppState *app){
      }
 
    
-    
-   
     #endif
 
     // Swap the window buffers to show the new frame

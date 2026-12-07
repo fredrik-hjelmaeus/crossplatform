@@ -14,7 +14,7 @@ void textCursorSystem(InputState *inputState, AppState *app);
 void modelSystem(AppState *app);
 void debugSystem(RenderState *renderState);
 void uiSliderSystem(InputState *inputState, AppState *app);
-void uiCheckboxSystem(RenderState *renderState, AppState *app);
+void uiCheckboxSystem(AppState *app);
 void helperSystem(AppState *app);
 void inspectorSystem(AppState *app);
 void bindingSystem(AppState *app);
