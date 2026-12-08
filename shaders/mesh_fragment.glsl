@@ -206,7 +206,7 @@ vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir,int lightIndex)
     }
 
   
-   float shadow = light.castShadows ? calcShadow(FragPosLightSpace[lightIndex], normal, lightDir, shadowMap) : 1.0;
+   float shadow = light.castShadows ? calcShadow(FragPosLightSpace[lightIndex], normal, lightDir, shadowMap) : 0.0;
 
    return (ambient + (1.0 - shadow) * (diffuse + specular));
 } 

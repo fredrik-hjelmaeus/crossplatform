@@ -912,12 +912,11 @@ void inspectorSystem(AppState *app)
                     app, 
                     flatColorUiDarkGrayMat, 
                     (vec3){555.0f, panelYstart + 30.0f, 1.0f}, 
-                    (vec3){75.0f,  20.0f, 1.0f}, 
+                    (vec3){60.0f,  20.0f, 1.0f}, 
                     (vec3){0.0f, 0.0f, 0.0f}, 
                     "castShadows",
                     lightPanel
                 );
-                //char* castShadowsState = entity->lightComponent->castShadows ? "true" : "false";
                 EntityRef checkbox = ui_createCheckbox(
                     app,
                     flatColorUiGrayMat,
@@ -931,11 +930,11 @@ void inspectorSystem(AppState *app)
                 );
                 bind(app, entity_getRef(entity),checkbox, PROPERTY_LIGHT_CAST_SHADOWS);
 
-                 ui_createTextField(
+                ui_createTextField(
                     app, 
                     flatColorUiDarkGrayMat, 
                     (vec3){555.0f, panelYstart + 50.0f, 1.0f}, 
-                    (vec3){75.0f,  20.0f, 1.0f}, 
+                    (vec3){60.0f,  25.0f, 1.0f}, 
                     (vec3){0.0f, 0.0f, 0.0f}, 
                     "ambient",
                     lightPanel
@@ -983,6 +982,60 @@ void inspectorSystem(AppState *app)
                     lightPanel
                 );
                 bind(app,entity_getRef(entity), ambientBlue, PROPERTY_MATERIAL_AMBIENT_BLUE);
+
+                ui_createTextField(
+                    app, 
+                    flatColorUiDarkGrayMat, 
+                    (vec3){555.0f, panelYstart + 75.0f, 1.0f}, 
+                    (vec3){60.0f,  25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    "diffuse",
+                    lightPanel
+                );
+
+               Color diffuse = entity->lightComponent->diffuse;
+               
+               char diffuseRedText[32];
+               snprintf(diffuseRedText, sizeof(diffuseRedText), "%.2f", diffuse.r);
+               EntityRef diffuseRed = ui_createTextInput(
+                    app,
+                    textInputUiMat, 
+                    (vec3){630.0f, panelYstart + 75.0f, 1.0f}, 
+                    (vec3){60.0f, 25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    diffuseRedText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app,entity_getRef(entity), diffuseRed, PROPERTY_MATERIAL_DIFFUSE_RED);
+               
+               char diffuseGreenText[32];
+               snprintf(diffuseGreenText, sizeof(diffuseGreenText), "%.2f", diffuse.g);
+               EntityRef diffuseGreen = ui_createTextInput(
+                    app,
+                    textInputUiMat, 
+                    (vec3){690.0f, panelYstart + 75.0f, 1.0f}, 
+                    (vec3){60.0f, 25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    diffuseGreenText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app,entity_getRef(entity), diffuseGreen, PROPERTY_MATERIAL_DIFFUSE_GREEN);
+               
+               char diffuseBlueText[32];
+               snprintf(diffuseBlueText, sizeof(diffuseBlueText), "%.2f", diffuse.b);
+               EntityRef diffuseBlue = ui_createTextInput(
+                    app,
+                    textInputUiMat, 
+                    (vec3){750.0f, panelYstart + 75.0f, 1.0f}, 
+                    (vec3){60.0f, 25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    diffuseBlueText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app,entity_getRef(entity), diffuseBlue, PROPERTY_MATERIAL_DIFFUSE_BLUE);
                
 
                 // Update positions for next panel
@@ -1081,6 +1134,33 @@ void bindingSystem(AppState *app)
                 {
                     Color* ambient = &propertyHolder->lightComponent->ambient;
                     ambient->b = strtof(app->entities[i].uiComponent->text, NULL);
+                }
+            }
+            if(binding->property == PROPERTY_MATERIAL_DIFFUSE_RED)
+            {
+                Entity* propertyHolder = getEntity(app, binding->propertyHolder);
+                if(propertyHolder != NULL && propertyHolder->lightComponent->active)
+                {
+                    Color* diffuse = &propertyHolder->lightComponent->diffuse;
+                    diffuse->r = strtof(app->entities[i].uiComponent->text, NULL);
+                }
+            }
+            if(binding->property == PROPERTY_MATERIAL_DIFFUSE_GREEN)
+            {
+                Entity* propertyHolder = getEntity(app, binding->propertyHolder);
+                if(propertyHolder != NULL && propertyHolder->lightComponent->active)
+                {
+                    Color* diffuse = &propertyHolder->lightComponent->diffuse;
+                    diffuse->g = strtof(app->entities[i].uiComponent->text, NULL);
+                }
+            }
+            if(binding->property == PROPERTY_MATERIAL_DIFFUSE_BLUE)
+            {
+                Entity* propertyHolder = getEntity(app, binding->propertyHolder);
+                if(propertyHolder != NULL && propertyHolder->lightComponent->active)
+                {
+                    Color* diffuse = &propertyHolder->lightComponent->diffuse;
+                    diffuse->b = strtof(app->entities[i].uiComponent->text, NULL);
                 }
             }
         }
