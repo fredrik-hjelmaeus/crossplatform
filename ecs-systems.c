@@ -14,6 +14,7 @@
 #include "ui.h"
 #include "opengl.h"
 #include "bindings.h"
+#include "lighting.h"
 
 void deleteEntity(Entity* entity);
 
@@ -1037,6 +1038,82 @@ void inspectorSystem(AppState *app)
                 );
                 bind(app,entity_getRef(entity), diffuseBlue, PROPERTY_MATERIAL_DIFFUSE_BLUE);
                
+                // specular
+                ui_createTextField(
+                    app, 
+                    flatColorUiDarkGrayMat, 
+                    (vec3){555.0f, panelYstart + 100.0f, 1.0f}, 
+                    (vec3){60.0f,  25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    "specular",
+                    lightPanel
+                );
+
+               Color specular = entity->lightComponent->specular;
+               
+               char specularRedText[32];
+               snprintf(specularRedText, sizeof(specularRedText), "%.2f", specular.r);
+               EntityRef specularRed = ui_createTextInput(
+                    app,
+                    textInputUiMat, 
+                    (vec3){630.0f, panelYstart + 100.0f, 1.0f}, 
+                    (vec3){60.0f, 25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    specularRedText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app,entity_getRef(entity), specularRed, PROPERTY_MATERIAL_SPECULAR_RED);
+               
+               char specularGreenText[32];
+               snprintf(specularGreenText, sizeof(specularGreenText), "%.2f", specular.g);
+               EntityRef specularGreen = ui_createTextInput(
+                    app,
+                    textInputUiMat, 
+                    (vec3){690.0f, panelYstart + 100.0f, 1.0f}, 
+                    (vec3){60.0f, 25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    specularGreenText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app,entity_getRef(entity), specularGreen, PROPERTY_MATERIAL_SPECULAR_GREEN);
+               
+               char specularBlueText[32];
+               snprintf(specularBlueText, sizeof(specularBlueText), "%.2f", specular.b);
+               EntityRef specularBlue = ui_createTextInput(
+                    app,
+                    textInputUiMat, 
+                    (vec3){750.0f, panelYstart + 100.0f, 1.0f}, 
+                    (vec3){60.0f, 25.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    specularBlueText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app,entity_getRef(entity), specularBlue, PROPERTY_MATERIAL_SPECULAR_BLUE);
+
+                 ui_createTextField(
+                    app, 
+                    flatColorUiDarkGrayMat, 
+                    (vec3){555.0f, panelYstart + 125.0f, 1.0f}, 
+                    (vec3){60.0f,  20.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    "type",
+                    lightPanel
+                );
+                
+                ui_createTextField(
+                    app, 
+                    flatColorUiDarkGrayMat, 
+                    (vec3){615.0f, panelYstart + 125.0f, 1.0f}, 
+                    (vec3){60.0f,  20.0f, 1.0f}, 
+                    (vec3){0.0f, 0.0f, 0.0f}, 
+                    lightTypeName(entity->lightComponent->type),
+                    lightPanel
+                );
+               
+                // Based on type we should show different properties here.
 
                 // Update positions for next panel
                 panelYstart += (panelHeight + 5.0f); 
@@ -1161,6 +1238,33 @@ void bindingSystem(AppState *app)
                 {
                     Color* diffuse = &propertyHolder->lightComponent->diffuse;
                     diffuse->b = strtof(app->entities[i].uiComponent->text, NULL);
+                }
+            }
+            if(binding->property == PROPERTY_MATERIAL_SPECULAR_RED)
+            {
+                Entity* propertyHolder = getEntity(app, binding->propertyHolder);
+                if(propertyHolder != NULL && propertyHolder->lightComponent->active)
+                {
+                    Color* specular = &propertyHolder->lightComponent->specular;
+                    specular->r = strtof(app->entities[i].uiComponent->text, NULL);
+                }
+            }
+            if(binding->property == PROPERTY_MATERIAL_SPECULAR_GREEN)
+            {
+                Entity* propertyHolder = getEntity(app, binding->propertyHolder);
+                if(propertyHolder != NULL && propertyHolder->lightComponent->active)
+                {
+                    Color* specular = &propertyHolder->lightComponent->specular;
+                    specular->g = strtof(app->entities[i].uiComponent->text, NULL);
+                }
+            }
+            if(binding->property == PROPERTY_MATERIAL_SPECULAR_BLUE)
+            {
+                Entity* propertyHolder = getEntity(app, binding->propertyHolder);
+                if(propertyHolder != NULL && propertyHolder->lightComponent->active)
+                {
+                    Color* specular = &propertyHolder->lightComponent->specular;
+                    specular->b = strtof(app->entities[i].uiComponent->text, NULL);
                 }
             }
         }

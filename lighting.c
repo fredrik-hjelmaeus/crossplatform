@@ -92,3 +92,15 @@ void createLightSpace(RenderState *renderState, AppState *app){
     }
 }
 
+char* lightTypeName(LightType type)
+{
+    switch(type)
+    {
+        case SPOT:        return "Spot";
+        case DIRECTIONAL: return "Directional";
+        case POINT:       return "Point";
+        default:          return "Unknown";
+    }
+}
+
+
