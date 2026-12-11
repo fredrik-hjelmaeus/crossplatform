@@ -116,9 +116,9 @@ void update(InputState *inputState, RenderState *renderState, AppState *app){
     uiCheckboxSystem(app);
     textCursorSystem(inputState, app);
     movementSystem(app);
-    helperSystem(app);
+     helperSystem(app);
     modelSystem(app);
-    bindingSystem(app);
+   bindingSystem(app);
     inputState->prevMouseLeftDown = inputState->mouseLeftButtonPressed;
 }
 

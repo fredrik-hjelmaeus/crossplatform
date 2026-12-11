@@ -130,8 +130,8 @@ void scene_init(RenderState *renderState, AppState *app){
       (vec3){0.0f, 0.0f, 0.0f}, // Rot
       (vec3){0.0f, -5.0f, -5.0f}, // Dir
       DIRECTIONAL
-    );
-    scene_createLight(
+    ); 
+   /*  scene_createLight(
       renderState, 
       app, 
       lightMaterial,
@@ -140,7 +140,7 @@ void scene_init(RenderState *renderState, AppState *app){
       (vec3){0.0f, 0.0f, 0.0f}, // Rot
       (vec3){0.0f, -5.0f, -5.0f}, // Dir
       DIRECTIONAL
-    );
+    ); */
 
    /*  vec3 points[] = {
       {2.1,2.3,2.3},

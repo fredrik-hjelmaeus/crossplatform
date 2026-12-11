@@ -27,6 +27,16 @@ typedef enum {
     PROPERTY_MATERIAL_SPECULAR_RED = 8,
     PROPERTY_MATERIAL_SPECULAR_GREEN = 9,
     PROPERTY_MATERIAL_SPECULAR_BLUE = 10,
+    PROPERTY_LIGHT_DIRECTION_X = 11,
+    PROPERTY_LIGHT_DIRECTION_Y = 12,
+    PROPERTY_LIGHT_DIRECTION_Z = 13,
+    PROPERTY_LIGHT_INTENSITY = 14,
+    PROPERTY_LIGHT_CONSTANT = 15,
+    PROPERTY_LIGHT_LINEAR = 16,
+    PROPERTY_LIGHT_QUADRATIC = 17,
+    PROPERTY_LIGHT_CUT_OFF = 18,
+    PROPERTY_LIGHT_OUTER_CUT_OFF = 19,
+
 } Bindings;
 
 enum Tag {
@@ -86,7 +96,7 @@ typedef struct PointComponent {
     Color color;
 } PointComponent;
 
-#define MAX_UI_CHILDREN 20
+#define MAX_UI_CHILDREN 40
 typedef struct UIComponent {
     bool active;
     bool hovered;

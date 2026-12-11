@@ -115,7 +115,7 @@ void render(RenderState *renderState, AppState *app){
                 }
             }
         }
-    }
+    } 
     
     // Render GL_LINES & GL_POINTS(particles)
     GLboolean cullingWasEnabled = glIsEnabled(GL_CULL_FACE);
@@ -181,7 +181,7 @@ void render(RenderState *renderState, AppState *app){
         // render ui text
         setFontProjection(&renderState->gpuFontData,app->views.ui);
         glDisable(GL_DEPTH_TEST);
-        for(int i = 0; i < MAX_ENTITIES; i++) {
+         for(int i = 0; i < MAX_ENTITIES; i++) {
             if(app->entities[i].alive == 1 && app->entities[i].visible) {
                     if(app->entities[i].uiComponent->active == 1){
                         if(strlen(app->entities[i].uiComponent->text) > 0){
@@ -197,11 +197,11 @@ void render(RenderState *renderState, AppState *app){
                         
                                 // align text center vertically
                                 result[1] -= (float)app->characters[0].Size[1] / 4.0;
-                            renderText(app, 
+                          /*   renderText(app, 
                                 &renderState->gpuFontData, 
                                 app->entities[i].uiComponent->text, 
                                 result[0],result[1],
-                                app->charScale,app->textColor);
+                                app->charScale,app->textColor); */
                         }
                     }
             }

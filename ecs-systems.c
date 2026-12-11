@@ -876,15 +876,16 @@ void inspectorSystem(AppState *app)
 
     for(int i = 0; i < MAX_ENTITIES; i++)
     {
-        if(app->entities[i].inspectorComponent->active && app->entities[i].inspectorComponent->shown)
+        Entity *entity = &app->entities[i];
+
+        if(entity->inspectorComponent->active && entity->inspectorComponent->shown)
         {
             if(
-                app->entities[i].lightComponent->active && 
-                getEntity(app, app->entities[i].inspectorComponent->panelEntity) == NULL
+                entity->lightComponent->active && 
+                getEntity(app, entity->inspectorComponent->panelEntity) == NULL
             )
             {
-                Entity *entity = &app->entities[i];
-
+                
                 EntityRef lightPanel = ui_createPanel(
                     app, 
                     uiBoundingBoxMat,
@@ -926,7 +927,7 @@ void inspectorSystem(AppState *app)
                     (vec3){20.0f,  20.0f, 1.0f}, 
                     (vec3){0.0f, 0.0f, 0.0f}, 
                     EVENT_CHECKBOX,
-                    true,
+                    entity->lightComponent->castShadows,
                     lightPanel
                 );
                 bind(app, entity_getRef(entity),checkbox, PROPERTY_LIGHT_CAST_SHADOWS);
@@ -1113,6 +1114,220 @@ void inspectorSystem(AppState *app)
                     lightPanel
                 );
                
+                ui_createTextField(
+                    app,
+                    flatColorUiDarkGrayMat,
+                    (vec3){555.0f, panelYstart + 150.0f, 1.0f},
+                    (vec3){75.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    "direction",
+                    lightPanel
+                );
+
+                char directionXText[32];
+                snprintf(directionXText, sizeof(directionXText), "%.9g", entity->lightComponent->direction[0]);
+                EntityRef directionX = ui_createTextInput(
+                    app,
+                    textInputUiMat,
+                    (vec3){630.0f, panelYstart + 150.0f, 1.0f},
+                    (vec3){60.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    directionXText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app, entity_getRef(entity), directionX, PROPERTY_LIGHT_DIRECTION_X);
+
+                char directionYText[32];
+                snprintf(directionYText, sizeof(directionYText), "%.9g", entity->lightComponent->direction[1]);
+                EntityRef directionY = ui_createTextInput(
+                    app,
+                    textInputUiMat,
+                    (vec3){690.0f, panelYstart + 150.0f, 1.0f},
+                    (vec3){60.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    directionYText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app, entity_getRef(entity), directionY, PROPERTY_LIGHT_DIRECTION_Y);
+
+                char directionZText[32];
+                snprintf(directionZText, sizeof(directionZText), "%.9g", entity->lightComponent->direction[2]);
+                EntityRef directionZ = ui_createTextInput(
+                    app,
+                    textInputUiMat,
+                    (vec3){750.0f, panelYstart + 150.0f, 1.0f},
+                    (vec3){60.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    directionZText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app, entity_getRef(entity), directionZ, PROPERTY_LIGHT_DIRECTION_Z);
+
+                ui_createTextField(
+                    app,
+                    flatColorUiDarkGrayMat,
+                    (vec3){555.0f, panelYstart + 175.0f, 1.0f},
+                    (vec3){75.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    "intensity",
+                    lightPanel
+                );
+
+                char intensityText[32];
+                snprintf(intensityText, sizeof(intensityText), "%.9g", entity->lightComponent->intensity);
+                EntityRef intensity = ui_createTextInput(
+                    app,
+                    textInputUiMat,
+                    (vec3){630.0f, panelYstart + 175.0f, 1.0f},
+                    (vec3){60.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    intensityText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app, entity_getRef(entity), intensity, PROPERTY_LIGHT_INTENSITY);
+
+                ui_createTextField(
+                    app,
+                    flatColorUiDarkGrayMat,
+                    (vec3){555.0f, panelYstart + 200.0f, 1.0f},
+                    (vec3){75.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    "constant",
+                    lightPanel
+                );
+
+                char constantText[32];
+                snprintf(constantText, sizeof(constantText), "%.9g", entity->lightComponent->constant);
+                EntityRef constant = ui_createTextInput(
+                    app,
+                    textInputUiMat,
+                    (vec3){630.0f, panelYstart + 200.0f, 1.0f},
+                    (vec3){60.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    constantText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app, entity_getRef(entity), constant, PROPERTY_LIGHT_CONSTANT);
+
+                ui_createTextField(
+                    app,
+                    flatColorUiDarkGrayMat,
+                    (vec3){555.0f, panelYstart + 225.0f, 1.0f},
+                    (vec3){75.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    "linear",
+                    lightPanel
+                );
+
+                char linearText[32];
+                snprintf(linearText, sizeof(linearText), "%.9g", entity->lightComponent->linear);
+                EntityRef linear = ui_createTextInput(
+                    app,
+                    textInputUiMat,
+                    (vec3){630.0f, panelYstart + 225.0f, 1.0f},
+                    (vec3){60.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    linearText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app, entity_getRef(entity), linear, PROPERTY_LIGHT_LINEAR);
+
+                ui_createTextField(
+                    app,
+                    flatColorUiDarkGrayMat,
+                    (vec3){555.0f, panelYstart + 250.0f, 1.0f},
+                    (vec3){75.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    "quadratic",
+                    lightPanel
+                );
+
+                char quadraticText[32];
+                snprintf(quadraticText, sizeof(quadraticText), "%.9g", entity->lightComponent->quadratic);
+                EntityRef quadratic = ui_createTextInput(
+                    app,
+                    textInputUiMat,
+                    (vec3){630.0f, panelYstart + 250.0f, 1.0f},
+                    (vec3){60.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    quadraticText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app, entity_getRef(entity), quadratic, PROPERTY_LIGHT_QUADRATIC);
+
+                ui_createTextField(
+                    app,
+                    flatColorUiDarkGrayMat,
+                    (vec3){555.0f, panelYstart + 275.0f, 1.0f},
+                    (vec3){75.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    "cutOff cos",
+                    lightPanel
+                );
+
+                char cutOffText[32];
+                snprintf(cutOffText, sizeof(cutOffText), "%.9g", entity->lightComponent->cutOff);
+                EntityRef cutOff = ui_createTextInput(
+                    app,
+                    textInputUiMat,
+                    (vec3){630.0f, panelYstart + 275.0f, 1.0f},
+                    (vec3){60.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    cutOffText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app, entity_getRef(entity), cutOff, PROPERTY_LIGHT_CUT_OFF);
+
+                ui_createTextField(
+                    app,
+                    flatColorUiDarkGrayMat,
+                    (vec3){555.0f, panelYstart + 300.0f, 1.0f},
+                    (vec3){75.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    "outer cos",
+                    lightPanel
+                );
+
+                char outerCutOffText[32];
+                snprintf(outerCutOffText, sizeof(outerCutOffText), "%.9g", entity->lightComponent->outerCutOff);
+                EntityRef outerCutOff = ui_createTextInput(
+                    app,
+                    textInputUiMat,
+                    (vec3){630.0f, panelYstart + 300.0f, 1.0f},
+                    (vec3){60.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    outerCutOffText,
+                    EVENT_NUMBER_INPUT,
+                    lightPanel
+                );
+                bind(app, entity_getRef(entity), outerCutOff, PROPERTY_LIGHT_OUTER_CUT_OFF);
+
+                ui_createTextField(
+                    app,
+                    flatColorUiDarkGrayMat,
+                    (vec3){555.0f, panelYstart + 325.0f, 1.0f},
+                    (vec3){75.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    "active",
+                    lightPanel
+                );
+                // Component membership is displayed, not edited as a light switch.
+                ui_createTextField(
+                    app, flatColorUiDarkGrayMat,
+                    (vec3){630.0f, panelYstart + 325.0f, 1.0f},
+                    (vec3){60.0f, 25.0f, 1.0f},
+                    (vec3){0.0f, 0.0f, 0.0f},
+                    entity->lightComponent->active ? "true" : "false", lightPanel
+                );
+
                 // Based on type we should show different properties here.
 
                 // Update positions for next panel
@@ -1265,6 +1480,54 @@ void bindingSystem(AppState *app)
                 {
                     Color* specular = &propertyHolder->lightComponent->specular;
                     specular->b = strtof(app->entities[i].uiComponent->text, NULL);
+                }
+            }
+            if(binding->property >= PROPERTY_LIGHT_DIRECTION_X &&
+               binding->property <= PROPERTY_LIGHT_OUTER_CUT_OFF)
+            {
+                Entity* propertyHolder = getEntity(app, binding->propertyHolder);
+                if(propertyHolder == NULL || !propertyHolder->lightComponent->active) continue;
+
+                // INPUT Validation
+                // Keep the previous value while a number is incomplete or invalid.
+                char* end;
+                errno = 0;
+                const char* text = app->entities[i].uiComponent->text;
+                float value = strtof(text, &end);
+                if(
+                    end == text ||     // no number
+                    *end != '\0' ||    // strings or something after the number
+                    errno == ERANGE || // too large number
+                    !isfinite(value)   // infinite or NaN 
+                ) continue;
+
+                LightComponent* light = propertyHolder->lightComponent;
+                switch(binding->property)
+                {
+                    case PROPERTY_LIGHT_DIRECTION_X: light->direction[0] = value; break;
+                    case PROPERTY_LIGHT_DIRECTION_Y: light->direction[1] = value; break;
+                    case PROPERTY_LIGHT_DIRECTION_Z: light->direction[2] = value; break;
+                    case PROPERTY_LIGHT_INTENSITY:
+                        if(value >= 0.0f) light->intensity = value;
+                        break;
+                    case PROPERTY_LIGHT_CONSTANT:
+                        if(value > 0.0f) light->constant = value;
+                        break;
+                    case PROPERTY_LIGHT_LINEAR:
+                        if(value >= 0.0f) light->linear = value;
+                        break;
+                    case PROPERTY_LIGHT_QUADRATIC:
+                        if(value >= 0.0f) light->quadratic = value;
+                        break;
+                    case PROPERTY_LIGHT_CUT_OFF:
+                        if(value >= -1.0f && value <= 1.0f && value > light->outerCutOff)
+                            light->cutOff = value;
+                        break;
+                    case PROPERTY_LIGHT_OUTER_CUT_OFF:
+                        if(value >= -1.0f && value <= 1.0f && value < light->cutOff)
+                            light->outerCutOff = value;
+                        break;
+                    default: break;
                 }
             }
         }

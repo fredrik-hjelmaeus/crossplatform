@@ -626,10 +626,22 @@ void renderMesh(
         int spotLightCount = 0;
        // int directionalLightCount = 0;
         int pointLightCount = 0;
+        bool hasDirectionalLight = false;
         char uniformName[64];
     for(int i = 0; i < app->lightsCount; i++){
         int lightType = app->lights[i].lightType;
         Entity* lightEntity =  &app->entities[app->lights[i].entityId];
+        LightComponent* light = lightEntity->lightComponent;
+        // Scale copies for GPU upload; keep the editable colors unchanged.
+        Color lightDiffuse = light->diffuse;
+        Color lightSpecular = light->specular;
+        lightDiffuse.r *= light->intensity;
+        lightDiffuse.g *= light->intensity;
+        lightDiffuse.b *= light->intensity;
+        lightSpecular.r *= light->intensity;
+        lightSpecular.g *= light->intensity;
+        lightSpecular.b *= light->intensity;
+
 
       //  printf("lightEntity->lightComponent->castShadows %d %d \n",lightEntity->id,lightEntity->lightComponent->castShadows);
         
@@ -637,7 +649,7 @@ void renderMesh(
        // glUniform1i(castShadowLocation,lightEntity->lightComponent->castShadows); 
         
         
-        if(lightType == SPOT){
+        if(lightType == SPOT && spotLightCount < 1){
             // Set lightColor uniform
             GLint lightColorLocation = glGetUniformLocation(buffer->shaderProgram, "lightColor");
             glUniform3f(lightColorLocation, 1.0f,1.0f,0.0f);
@@ -650,12 +662,12 @@ void renderMesh(
             // Set the light diffuse uniform
             sprintf(uniformName, "spotLights[%d].diffuse", spotLightCount);
             GLint lightDiffuseLocation = glGetUniformLocation(buffer->shaderProgram, uniformName);
-            glUniform3f(lightDiffuseLocation, lightEntity->lightComponent->diffuse.r, lightEntity->lightComponent->diffuse.g, lightEntity->lightComponent->diffuse.b);
+            glUniform3f(lightDiffuseLocation, lightDiffuse.r, lightDiffuse.g, lightDiffuse.b);
 
             // Set the light specular uniform
             sprintf(uniformName, "spotLights[%d].specular", spotLightCount);
             GLint lightSpecularLocation = glGetUniformLocation(buffer->shaderProgram, uniformName);
-            glUniform3f(lightSpecularLocation, lightEntity->lightComponent->specular.r, lightEntity->lightComponent->specular.g, lightEntity->lightComponent->specular.b);
+            glUniform3f(lightSpecularLocation, lightSpecular.r, lightSpecular.g, lightSpecular.b);
 
             // Set the light position uniform
             sprintf(uniformName, "spotLights[%d].position", spotLightCount);
@@ -695,6 +707,7 @@ void renderMesh(
             spotLightCount++;
         }
         if(lightType == DIRECTIONAL){
+            hasDirectionalLight = true;
             // Set cast shadows uniform
             GLint castShadowLocation = glGetUniformLocation(buffer->shaderProgram, "dirLight.castShadows");
             glUniform1i(castShadowLocation,lightEntity->lightComponent->castShadows); 
@@ -709,18 +722,18 @@ void renderMesh(
 
             // Set the light diffuse uniform
             GLint lightDiffuseLocation = glGetUniformLocation(buffer->shaderProgram, "dirLight.diffuse");
-            glUniform3f(lightDiffuseLocation, lightEntity->lightComponent->diffuse.r, lightEntity->lightComponent->diffuse.g, lightEntity->lightComponent->diffuse.b);
+            glUniform3f(lightDiffuseLocation, lightDiffuse.r, lightDiffuse.g, lightDiffuse.b);
 
             // Set the light specular uniform
             GLint lightSpecularLocation = glGetUniformLocation(buffer->shaderProgram, "dirLight.specular");
-            glUniform3f(lightSpecularLocation, lightEntity->lightComponent->specular.r, lightEntity->lightComponent->specular.g, lightEntity->lightComponent->specular.b);
+            glUniform3f(lightSpecularLocation, lightSpecular.r, lightSpecular.g, lightSpecular.b);
 
             // Set the light direction uniform
             GLint lightDirLocation = glGetUniformLocation(buffer->shaderProgram, "dirLight.direction");
            // glUniform3f(lightDirLocation, lightEntity->lightComponent->direction[0], lightEntity->lightComponent->direction[1], lightEntity->lightComponent->direction[2]);
             glUniform3f(lightDirLocation, lightEntity->lightComponent->direction[0], lightEntity->lightComponent->direction[1], lightEntity->lightComponent->direction[2]);
         }
-        if(lightType == POINT){
+        if(lightType == POINT && pointLightCount < 1){
             // Set lightColor uniform
             GLint lightColorLocation = glGetUniformLocation(buffer->shaderProgram, "lightColor");
             glUniform3f(lightColorLocation, 0.0f,1.0f,0.0f);
@@ -733,12 +746,12 @@ void renderMesh(
             // Set the light diffuse uniform
             sprintf(uniformName, "pointLights[%d].diffuse", pointLightCount);
             GLint plDiffuseLoc = glGetUniformLocation(buffer->shaderProgram, uniformName);
-            glUniform3f(plDiffuseLoc, lightEntity->lightComponent->diffuse.r, lightEntity->lightComponent->diffuse.g, lightEntity->lightComponent->diffuse.b);
+            glUniform3f(plDiffuseLoc, lightDiffuse.r, lightDiffuse.g, lightDiffuse.b);
 
             // Set the light specular uniform
             sprintf(uniformName, "pointLights[%d].specular", pointLightCount);
             GLint plSpecularLoc = glGetUniformLocation(buffer->shaderProgram, uniformName);
-            glUniform3f(plSpecularLoc, lightEntity->lightComponent->specular.r, lightEntity->lightComponent->specular.g, lightEntity->lightComponent->specular.b);
+            glUniform3f(plSpecularLoc, lightSpecular.r, lightSpecular.g, lightSpecular.b);
 
             // Set the light position uniform
             sprintf(uniformName, "pointLights[%d].position", pointLightCount);
@@ -763,6 +776,10 @@ void renderMesh(
             pointLightCount++;
         }
     } 
+    glUniform1i(glGetUniformLocation(buffer->shaderProgram, "pointLightCount"), pointLightCount);
+    glUniform1i(glGetUniformLocation(buffer->shaderProgram, "spotLightCount"), spotLightCount);
+    glUniform1i(glGetUniformLocation(buffer->shaderProgram, "hasDirectionalLight"), hasDirectionalLight);
+
 
 
    // Spotlights
@@ -1232,7 +1249,7 @@ void renderText(AppState *app, GpuData *buffer, char *text, float x, float y, fl
     glBindVertexArray(buffer->VAO);
 
     // iterate through all characters
-   for (unsigned char c = 0; c < strlen(text); c++) {
+    for (unsigned char c = 0; c < strlen(text); c++) {
         Character ch = app->characters[(unsigned char)text[c]];
         
         float xpos = x + (float)ch.Bearing[0] * scale;
