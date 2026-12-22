@@ -1,6 +1,8 @@
 #ifndef OPENGL_H   // If OPENGL_H isn't defined...
 #define OPENGL_H   // Define it (with no particular value)
 
+#define MAX_TEXT_CHARS 256
+
 typedef struct RenderState RenderState;
 
 
@@ -23,6 +25,7 @@ void setupMesh(Vertex* vertices, int vertexCount, unsigned int* indices, int ind
 GLuint setupTexture(RenderState *renderState, TextureData textureData);
 
 void setupFontTextures(AppState *app, char* fontPath,int fontSize);
+GLuint setupFontAtlas(void);
 void setupFontMesh(GpuData *buffer);
 void renderText(AppState *app, GpuData *buffer, char *text, float x, float y, float scale, Color color);
 void renderLine(RenderState* renderState, TransformComponent* transformComponent,LineComponent* lineComponent, Camera* camera,AppState *app);

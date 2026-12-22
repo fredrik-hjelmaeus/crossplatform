@@ -44,6 +44,11 @@ typedef enum {
     int Size[2];             // Size of glyph (width, height)
     int Bearing[2];          // Offset from baseline to left/top of glyph (x, y)
     unsigned int Advance;    // Offset to advance to next glyph
+    unsigned int glyphX;     // Texture offset
+    float u0;                
+    float u1;
+    float v0;
+    float v1;
 } Character;
 
 typedef enum {

@@ -1224,7 +1224,7 @@ void setupFontMesh(GpuData *buffer){
     glGenBuffers(1, &buffer->VBO);
     glBindVertexArray(buffer->VAO);
     glBindBuffer(GL_ARRAY_BUFFER, buffer->VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * MAX_TEXT_CHARS * 6 * 4, NULL, GL_STREAM_DRAW);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -1240,6 +1240,19 @@ void setFontProjection(GpuData *buffer,View view){
 
 void renderText(AppState *app, GpuData *buffer, char *text, float x, float y, float scale, Color color)
 {
+    size_t charCount = strlen(text);
+    if(charCount == 0) return;
+
+    // Only 256 char on stack
+    if(charCount > MAX_TEXT_CHARS)
+    {
+        fprintf(stderr, "renderText: %zu characters exceeds the limit of %d\n", charCount, MAX_TEXT_CHARS);
+        exit(1);
+    }
+
+    // CPU workspace for the complete string: six vertices of four floats per character.
+    float textVertices[MAX_TEXT_CHARS * 6][4];
+
     glEnable(GL_CULL_FACE);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1249,8 +1262,15 @@ void renderText(AppState *app, GpuData *buffer, char *text, float x, float y, fl
     glBindVertexArray(buffer->VAO);
 
     // iterate through all characters
-    for (unsigned char c = 0; c < strlen(text); c++) {
-        Character ch = app->characters[(unsigned char)text[c]];
+    for (size_t c = 0; c < charCount; c++) 
+    {
+        unsigned char charCode = (unsigned char)text[c];
+        if(charCode >= sizeof(app->characters) / sizeof(app->characters[0]))
+        {
+            fprintf(stderr, "renderText: unsupported character byte %u\n", (unsigned int)charCode);
+            exit(1);
+        }
+        Character ch = app->characters[charCode];
         
         float xpos = x + (float)ch.Bearing[0] * scale;
         float ypos = y - ((float)ch.Size[1] - (float)ch.Bearing[1]) * scale;
@@ -1258,28 +1278,29 @@ void renderText(AppState *app, GpuData *buffer, char *text, float x, float y, fl
         float w = (float)ch.Size[0] * scale;
         float h = (float)ch.Size[1] * scale;    
 
-        // update VBO for each character
+        // Build this character's vertices using its atlas UVs.
         float vertices[6][4] = {
-            { xpos,     ypos + h,   0.0f, 0.0f },            
-            { xpos,     ypos,       0.0f, 1.0f },
-            { xpos + w, ypos,       1.0f, 1.0f },
+            { xpos,     ypos + h,   ch.u0, ch.v0 },            
+            { xpos,     ypos,       ch.u0, ch.v1 },
+            { xpos + w, ypos,       ch.u1, ch.v1 },
 
-            { xpos,     ypos + h,   0.0f, 0.0f },
-            { xpos + w, ypos,       1.0f, 1.0f },
-            { xpos + w, ypos + h,   1.0f, 0.0f }           
+            { xpos,     ypos + h,   ch.u0, ch.v0 },
+            { xpos + w, ypos,       ch.u1, ch.v1 },
+            { xpos + w, ypos + h,   ch.u1, ch.v0 }           
         };
-        // render glyph texture over quad
-        glBindTexture(GL_TEXTURE_2D, ch.TextureID);
-        // update content of VBO memory
-        glBindBuffer(GL_ARRAY_BUFFER, buffer->VBO);
-        glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices); // be sure to use glBufferSubData and not glBufferData
-
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-        // render quad
-        glDrawArrays(GL_TRIANGLES, 0, 6);
+        memcpy(&textVertices[c * 6], vertices, sizeof(vertices));
         // now advance cursors for next glyph (note that advance is number of 1/64 pixels)
         x += (float)(ch.Advance >> 6) * scale; // bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels))
    }  
+    // All characters share the atlas, so upload and draw the complete string once.
+    glBindTexture(GL_TEXTURE_2D, app->characters[(unsigned char)text[0]].TextureID);
+    glBindBuffer(GL_ARRAY_BUFFER, buffer->VBO);
+    // Offer fresh storage so an earlier string's draw can keep using its old data.
+    glBufferData(GL_ARRAY_BUFFER, sizeof(textVertices), NULL, GL_STREAM_DRAW);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, charCount * 6 * sizeof(textVertices[0]), textVertices);
+    glDrawArrays(GL_TRIANGLES, 0, (GLsizei)(charCount * 6));
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
     glBindVertexArray(0);
     glBindTexture(GL_TEXTURE_2D, 0);
 
@@ -1288,8 +1309,12 @@ void renderText(AppState *app, GpuData *buffer, char *text, float x, float y, fl
     glDisable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ZERO);
 }
-void setupFontTextures(AppState *app, char* fontPath,int fontSize){
-     FT_Library ft;
+
+void setupFontTextures(AppState *app, char* fontPath,int fontSize)
+{
+    
+    // Start the library
+    FT_Library ft;
     if(FT_Init_FreeType(&ft)) {
         printf("ERROR::FREETYPE: Could not init FreeType Library\n");
         exit(1);
@@ -1308,43 +1333,97 @@ void setupFontTextures(AppState *app, char* fontPath,int fontSize){
     // Setting the width to 0 lets the face dynamically calculate the width based on the given height.
     FT_Set_Pixel_Sizes(face, 0, fontSize);
 
-    // A FreeType face hosts a collection of glyphs. 
-    // We can set one of those glyphs as the active glyph by calling FT_Load_Char. 
-    // Here we choose to load the character glyph 'X': 
-    // load first 128 characters of ASCII set
-     
-      for (unsigned char char_code = 0; char_code < 128; char_code++) {
-    
+    // Calc width & height of atlas
+    unsigned int atlasWidth = 0;
+    unsigned int atlasLargestHeight = 0;
+    for (unsigned char char_code = 0; char_code < 128; char_code++) 
+    {
+        // Fill char_code pixels into cpu bitmap.buffer
         if (FT_Load_Char(face, char_code, FT_LOAD_RENDER))
         {
             printf("ERROR::FREETYPE: Failed to load Glyph\n");
             exit(1);
         }
-    
-        //printf("number of glyphs in this font %ld \n", face->num_glyphs);
+        atlasWidth += face->glyph->bitmap.width;
+        atlasLargestHeight = atlasLargestHeight > face->glyph->bitmap.rows 
+            ? atlasLargestHeight 
+            : face->glyph->bitmap.rows;
+    }
 
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // disable byte-alignment restriction
-        GLuint texture;
-        glGenTextures(1, &texture);
-        glBindTexture(GL_TEXTURE_2D, texture);
-        glTexImage2D(
+    printf("atlas w %i \n", atlasWidth );
+    printf("atlas h %i \n", atlasLargestHeight );
+
+    // Setup the texture buffer
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // disable byte-alignment restriction
+    GLuint texture;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+
+    // Copy pixel buffer to gpu as a texture
+    glTexImage2D(
+        GL_TEXTURE_2D,
+        0,
+        GL_RED,
+        atlasWidth,
+        atlasLargestHeight,
+        0,
+        GL_RED,
+        GL_UNSIGNED_BYTE,
+        NULL // here is the pixel buffer on cpu
+    );
+    // set texture options
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    // A FreeType face hosts a collection of glyphs. 
+    // We can set one of those glyphs as the active glyph by calling FT_Load_Char. 
+    // load first 128 characters of ASCII set
+    unsigned int glyphX = 0;
+    for (unsigned char char_code = 0; char_code < 128; char_code++) 
+    {
+
+        // Fill char_code pixels into cpu bitmap.buffer
+        if (FT_Load_Char(face, char_code, FT_LOAD_RENDER))
+        {
+            printf("ERROR::FREETYPE: Failed to load Glyph\n");
+            exit(1);
+        }
+
+        // Copy pixel buffer to gpu as a texture
+        glTexSubImage2D(
             GL_TEXTURE_2D,
             0,
-            GL_RED,
+            glyphX,
+            0,
             face->glyph->bitmap.width,
             face->glyph->bitmap.rows,
-            0,
             GL_RED,
             GL_UNSIGNED_BYTE,
-            face->glyph->bitmap.buffer
+            face->glyph->bitmap.buffer // here is the pixel buffer on cpu
         );
-        // set texture options
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-        app->characters[char_code] = (Character){texture, {face->glyph->bitmap.width,face->glyph->bitmap.rows}, {face->glyph->bitmap_left,face->glyph->bitmap_top}, face->glyph->advance.x};
+        app->characters[char_code] = (Character)
+        {
+            texture, 
+            {
+                face->glyph->bitmap.width,
+                face->glyph->bitmap.rows
+            }, 
+            {
+                face->glyph->bitmap_left,
+                face->glyph->bitmap_top
+            }, 
+            face->glyph->advance.x,
+            glyphX,
+            (float)glyphX / atlasWidth,
+            (float)(glyphX + face->glyph->bitmap.width) / atlasWidth,
+            0.0,
+            (float)face->glyph->bitmap.rows / atlasLargestHeight,
+        };
+
+        glyphX += face->glyph->bitmap.width;
     }
 
     glBindTexture(GL_TEXTURE_2D, 0);
@@ -1353,5 +1432,50 @@ void setupFontTextures(AppState *app, char* fontPath,int fontSize){
     FT_Done_Face(face);
     FT_Done_FreeType(ft);
 
+}
+
+GLuint setupFontAtlas(void)
+{
+    // Clear background by giving pixels with null, meaning nothing
+    unsigned char* pixels = calloc((size_t)width * height, sizeof(*pixels));
+
+    if(pixels == NULL)
+    {
+        printf("Failed to allocate font atlas pixels\n");
+        exit(1);
+    }
+
+    GLint previousAlignment;
+    glGetIntegerv(GL_UNPACK_ALIGNMENT, &previousAlignment);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+    GLuint texture;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+
+    glTexImage2D(
+        GL_TEXTURE_2D,
+        0,
+        GL_R8, // 8 bits per pixel
+        width,
+        height,
+        0,
+        GL_RED,
+        GL_UNSIGNED_BYTE,
+        pixels
+    );
+
+    // We have transfered values over to gpu, sowe  are done with cpu memory
+    free(pixels);
+
+    glPixelStorei(GL_UNPACK_ALIGNMENT, previousAlignment);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    glBindTexture(GL_TEXTURE_2D, 0);
+    return texture;
 }
 
