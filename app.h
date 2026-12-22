@@ -29,7 +29,7 @@ typedef struct AppState {
     Entity* entities;
     int vertex_count;
     float delta_time;
-    int last_frame_time;
+    Uint32 last_frame_time;
     SceneMode currentSceneMode;
     Views views;
     Character characters[128];

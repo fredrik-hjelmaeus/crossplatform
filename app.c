@@ -22,7 +22,7 @@ AppState appDefaults(void) {
     .entities=NULL,
     .vertex_count=0,
     .delta_time=0.0f,
-    .last_frame_time=0,
+    .last_frame_time= 0,
     .views = {
         .ui={{0,   0, width, height}, {0.0f, 1.0f, 0.0f, 1.0f},NULL,false},
         .main={{0, 0, width, height}, {1.0f, 0.0f, 0.0f, 1.0f},NULL,false},
@@ -96,10 +96,13 @@ void update(InputState *inputState, RenderState *renderState, AppState *app){
         delay((Uint32)time_to_wait);
     }
 
-    // Set delta time in seconds
-    app->delta_time = (getTicks() - app->last_frame_time) / 1000.0f;
+    // Take time again, after we waited.
+    Uint32 currentTime = getTicks();
 
-    displayFps(app, ticks);
+    // Set delta time in seconds
+    app->delta_time = (currentTime - app->last_frame_time) / 1000.0f;
+
+    displayFps(app, currentTime);
     
     // Systems
     cameraSystem(inputState, app);
@@ -120,6 +123,8 @@ void update(InputState *inputState, RenderState *renderState, AppState *app){
     modelSystem(app);
     bindingSystem(app);
     inputState->prevMouseLeftDown = inputState->mouseLeftButtonPressed;
+
+    app->last_frame_time = currentTime;
 }
 
 void initProgram(AppState *app){
@@ -165,4 +170,5 @@ void appInit(AppState *app, RenderState *renderState){
     
     scene_init(renderState, app);
     
+    app->last_frame_time = getTicks();
 }
