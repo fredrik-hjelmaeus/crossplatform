@@ -22,5 +22,6 @@ Uint32 getTicks(void);
 void delay(Uint32 milliseconds);
 void changeCursor(SDL_SystemCursor cursorType);
 SDL_Keymod getModState(void);
+void updateWindowMetrics(AppState *app);
 
 #endif // FH_SDL_H

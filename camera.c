@@ -25,7 +25,7 @@ Camera* initCamera(void)
     memcpy(camera->up, up, sizeof(vec3));
     memcpy(camera->target, target, sizeof(vec3));
     
-    camera->speed = 0.05f;
+    camera->speed = 150.0f;
     camera->viewMatrixNeedsUpdate = 1;
     camera->projectionMatrixNeedsUpdate = 1;
     camera->fov = 45.0f;

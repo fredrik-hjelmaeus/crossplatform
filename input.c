@@ -55,10 +55,15 @@ void input(InputState *inputState, RenderState *renderState, AppState *app) {
                 {
                     int w, h; 
                     getWindowSize(app, &w, &h);
+                    updateWindowMetrics(app);
                     recalculateViewports(w,h,app);
                     
                     // TODO: use this for reprojection later: float aspect = (float)w / (float)h;
                     //glViewport(0, 0, w / 2, h);
+                }
+                else if(inputState->event.window.event == SDL_WINDOWEVENT_MOVED)
+                {
+                    updateWindowMetrics(app);
                 }
             break;
             case SDL_MOUSEBUTTONUP:

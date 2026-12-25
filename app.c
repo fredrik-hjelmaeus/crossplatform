@@ -156,6 +156,11 @@ void appInit(AppState *app, RenderState *renderState){
    
     if (!createOpenGLContext(renderState, app)) exit(1);
 
+    app->windowState.uiScale = 1.0;
+    app->windowState.canvasScale = 1.0;
+    app->windowState.textScale = 1.0;
+    updateWindowMetrics(app);
+
     renderState->shaders = initShaders();
     renderState->gpuFontData.shaderProgram = renderState->shaders.text;
     renderState->depthMapBuffer.shaderProgram = renderState->shaders.depth;
@@ -167,7 +172,7 @@ void appInit(AppState *app, RenderState *renderState){
     tests_binary_conversion();
     tests_events();
     return 0; */
-    
+
     scene_init(renderState, app);
     
     app->last_frame_time = getTicks();

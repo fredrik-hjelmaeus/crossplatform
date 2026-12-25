@@ -267,5 +267,20 @@ typedef struct LightDirChangeParams {
     int index;
 } LightDirChangeParams;
 
+typedef struct WindowState {
+    int windowWidth;
+    int windowHeight;
+
+    int drawableWidth;
+    int drawableHeight;
+
+    float pixelScaleX;
+    float pixelScaleY;
+
+    float uiScale;
+    float canvasScale;
+    float textScale;
+} WindowState;
+
 #endif // TYPES_H
 

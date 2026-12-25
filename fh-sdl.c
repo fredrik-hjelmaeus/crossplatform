@@ -102,3 +102,31 @@ void changeCursor(SDL_SystemCursor cursorType) {
 }
 
 SDL_Keymod getModState(void) { return SDL_GetModState(); }
+
+void updateWindowMetrics(AppState* app)
+{
+    WindowState* window = &app->windowState;
+
+    SDL_GetWindowSize(
+        app->window,
+        &window->windowWidth,
+        &window->windowHeight
+    );
+
+    SDL_GL_GetDrawableSize(
+        app->window,
+        &window->drawableWidth,
+        &window->drawableHeight
+    );
+
+    if(
+        window->drawableWidth == 0 || window->drawableHeight == 0 ||
+        window->windowWidth == 0 || window->windowHeight == 0
+    ){
+        return;
+    }
+
+    window->pixelScaleX = (float)window->drawableWidth / window->windowWidth;
+    window->pixelScaleY = (float)window->drawableHeight / window->windowHeight;
+}
+

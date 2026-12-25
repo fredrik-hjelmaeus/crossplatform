@@ -59,7 +59,7 @@ void render(RenderState *renderState, AppState *app){
 
     // Render without ui on wasm
     #ifdef __EMSCRIPTEN__
-    setViewport(app->views.full);
+    setViewport(app, app->views.full);
      for(int i = 0; i < MAX_ENTITIES; i++) {
         if(app->entities[i].alive == 1) {
             if(app->entities[i].meshComponent->active == 1) { // && app->entities[i].uiComponent->active == 0

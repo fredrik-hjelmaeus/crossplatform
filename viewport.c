@@ -14,7 +14,8 @@ void updateUIonViewportChange(AppState *app,
   float ui_percentageWidth,
   float main_percentageWidth,
   float ui_percentageHeight
-){
+)
+{
     for(int i = 0; i < MAX_ENTITIES; i++) {
         if(app->entities[i].alive == 1 && app->entities[i].uiComponent->active) {
             
@@ -48,10 +49,11 @@ void updateUIonViewportChange(AppState *app,
  *       This setup makes this function dependent on the full view beeing correct and also important
  *       to update full view correctly in this function.
  */
-void recalculateViewports(int w, int h, AppState *app){ 
+void recalculateViewports(int w, int h, AppState *app)
+{ 
     // Recalculate viewports
     float prevHeight = (float)app->views.full.rect.height; 
-    float prevWidth = (float)app->views.full.rect.width; 
+    float prevWidth = (float)app->views.full.rect.width;
 
     // MAIN VIEW
     // Calc percentage height, using old height.
@@ -110,15 +112,23 @@ void recalculateViewports(int w, int h, AppState *app){
     // Update the projection on the perspective main view camera
     app->views.main.camera->projectionMatrixNeedsUpdate = 1;
 }
-void setViewport(struct View view) {
-    glViewport(view.rect.x, view.rect.y, view.rect.width, view.rect.height);
+void setViewport(AppState *app, struct View view) 
+{
+    WindowState *window = &app->windowState;
+    glViewport(
+        (int)(view.rect.x      * window->pixelScaleX),
+        (int)(view.rect.y      * window->pixelScaleY),
+        (int)(view.rect.width  * window->pixelScaleX),
+        (int)(view.rect.height * window->pixelScaleY)
+    );
 }
 
-void setViewportAndClear(AppState *app, View view){
-    Rectangle rect = convertViewRectangleToSDLCoordinates(view,app->views.full.rect.height);
+void setViewportAndClear(AppState *app, View view)
+{
+    view.rect = convertViewRectangleToSDLCoordinates(view,app->views.full.rect.height);
    
     // Set the viewport
-    glViewport(rect.x, rect.y, rect.width, rect.height);
+    setViewport(app,view);
 
      // Set the clear color
     glClearColor(view.clearColor.r, view.clearColor.g, view.clearColor.b, view.clearColor.a);
@@ -131,14 +141,24 @@ void setViewportAndClear(AppState *app, View view){
  * @brief Set the viewport, scissor box and clear color for a view
  * Expects the view to be in opengl coordinates
  */
-void setViewportWithScissorAndClear(AppState *app, View view) {
-    Rectangle rect = convertViewRectangleToSDLCoordinates(view,app->views.full.rect.height);
+void setViewportWithScissorAndClear(AppState *app, View view) 
+{
+    view.rect = convertViewRectangleToSDLCoordinates(view, app->views.full.rect.height);
    
     // Set the viewport
-    glViewport(rect.x, rect.y, rect.width, rect.height);
+    setViewport(app,view);
 
     // Set the scissor box
-    glScissor(rect.x, rect.y, rect.width, rect.height);
+    WindowState* window = &app->windowState;
+
+    // Scissor accouting for pixelScale.
+    glScissor(
+        (int)(view.rect.x      * window->pixelScaleX),
+        (int)(view.rect.y      * window->pixelScaleY),
+        (int)(view.rect.width  * window->pixelScaleX),
+        (int)(view.rect.height * window->pixelScaleY)
+    );
+
     glEnable(GL_SCISSOR_TEST);
 
     // Set the clear color

@@ -25,6 +25,7 @@ static const int height = 600; // If these change, the views defaults should be 
 
 typedef struct AppState {
     SDL_Window* window;
+    WindowState windowState;
     int running;
     Entity* entities;
     int vertex_count;

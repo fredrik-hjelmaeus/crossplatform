@@ -7,7 +7,7 @@ typedef struct AppState AppState;
 
 
 
-void setViewport(View view);
+void setViewport(AppState *app, View view);
 void setViewportAndClear(AppState *app, View view);
 void setViewportWithScissorAndClear(AppState *app, View view);
 
