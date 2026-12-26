@@ -208,7 +208,7 @@ void render(RenderState *renderState, AppState *app){
                                 app->entities[i].uiComponent->text, 
                                 result[0],
                                 result[1],
-                                app->charScale,
+                                (app->charScale * app->windowState.textScale),
                                 app->textColor
                             ); 
                         }

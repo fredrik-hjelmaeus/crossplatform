@@ -872,8 +872,21 @@ void helperSystem(AppState *app){
  */
 void inspectorSystem(AppState *app)
 {
+    // The inspector keeps its panel reference between frames.
+    static EntityRef windowPanel = { .id = -1, .generation = 0 };
     float panelYstart = 5.0f;
     float panelHeight = 350.0f;
+    float windowPanelHeight = 110.0f;
+
+    if(getEntity(app, windowPanel) == NULL)
+    {
+        if(panelYstart + windowPanelHeight > app->windowState.windowHeight)
+        {
+            printf(TEXT_COLOR_WARNING "Panels outside of window" TEXT_COLOR_RESET "\n");
+        }
+        windowPanel = ui_panels_createWindowPanel(app, panelYstart, windowPanelHeight);
+    }
+    panelYstart += windowPanelHeight + 5.0f;
 
     for(int i = 0; i < MAX_ENTITIES; i++)
     {
@@ -896,7 +909,6 @@ void inspectorSystem(AppState *app)
                 }
     
                 ui_panels_createLightPanel(app, entity, panelYstart, panelHeight);
-                
             }
 
             // Update positions for next panel.
@@ -975,6 +987,27 @@ void bindingSystem(AppState *app)
            app->entities[i].uiComponent->active)
         {
             BindingComponent* binding = app->entities[i].bindingComponent;
+            if(binding->property >= PROPERTY_WINDOW_UI_SCALE &&
+               binding->property <= PROPERTY_WINDOW_TEXT_SCALE)
+            {
+                // Keep the previous scale while the input is incomplete or invalid.
+                char* end;
+                errno = 0;
+                const char* text = app->entities[i].uiComponent->text;
+                float value = strtof(text, &end);
+                if(end == text || *end != '\0' || errno == ERANGE ||
+                   !isfinite(value) || value <= 0.0f) continue;
+
+                WindowState* window = &app->windowState;
+                switch(binding->property)
+                {
+                    case PROPERTY_WINDOW_UI_SCALE: window->uiScale = value; break;
+                    case PROPERTY_WINDOW_CANVAS_SCALE: window->canvasScale = value; break;
+                    case PROPERTY_WINDOW_TEXT_SCALE: window->textScale = value; break;
+                    default: break;
+                }
+                continue;
+            }
             if(binding->property == PROPERTY_MATERIAL_AMBIENT_RED)
             {
                 Entity* propertyHolder = getEntity(app, binding->propertyHolder);

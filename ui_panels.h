@@ -6,4 +6,6 @@
 
 void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart, float panelHeight);
 
+EntityRef ui_panels_createWindowPanel(AppState *app, float panelYstart, float panelHeight);
+
 #endif 

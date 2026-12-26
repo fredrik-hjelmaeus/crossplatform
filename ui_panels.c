@@ -29,7 +29,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       lightPanel
   );
 
-  bind(app,lightPanel, panelToggleBtn, PROPERTY_UI_EXPAND);
+  bind_entity_to_entity(app,lightPanel, panelToggleBtn, PROPERTY_UI_EXPAND);
 
   ui_createTextField(
       app, 
@@ -51,7 +51,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       entity->lightComponent->castShadows,
       lightPanel
   );
-  bind(app, entity_getRef(entity),checkbox, PROPERTY_LIGHT_CAST_SHADOWS);
+  bind_entity_to_entity(app, entity_getRef(entity),checkbox, PROPERTY_LIGHT_CAST_SHADOWS);
 
   ui_createTextField(
       app, 
@@ -76,7 +76,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app,entity_getRef(entity), ambientRed, PROPERTY_MATERIAL_AMBIENT_RED);
+  bind_entity_to_entity(app,entity_getRef(entity), ambientRed, PROPERTY_MATERIAL_AMBIENT_RED);
 
   char ambientGreenText[32];
   snprintf(ambientGreenText, sizeof(ambientGreenText), "%.2f", ambient.g);
@@ -90,7 +90,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app,entity_getRef(entity), ambientGreen, PROPERTY_MATERIAL_AMBIENT_GREEN);
+  bind_entity_to_entity(app,entity_getRef(entity), ambientGreen, PROPERTY_MATERIAL_AMBIENT_GREEN);
 
   char ambientBlueText[32];
   snprintf(ambientBlueText, sizeof(ambientBlueText), "%.2f", ambient.b);
@@ -104,7 +104,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app,entity_getRef(entity), ambientBlue, PROPERTY_MATERIAL_AMBIENT_BLUE);
+  bind_entity_to_entity(app,entity_getRef(entity), ambientBlue, PROPERTY_MATERIAL_AMBIENT_BLUE);
 
   ui_createTextField(
       app, 
@@ -130,7 +130,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app,entity_getRef(entity), diffuseRed, PROPERTY_MATERIAL_DIFFUSE_RED);
+  bind_entity_to_entity(app,entity_getRef(entity), diffuseRed, PROPERTY_MATERIAL_DIFFUSE_RED);
   
   char diffuseGreenText[32];
   snprintf(diffuseGreenText, sizeof(diffuseGreenText), "%.2f", diffuse.g);
@@ -144,7 +144,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app,entity_getRef(entity), diffuseGreen, PROPERTY_MATERIAL_DIFFUSE_GREEN);
+  bind_entity_to_entity(app,entity_getRef(entity), diffuseGreen, PROPERTY_MATERIAL_DIFFUSE_GREEN);
   
   char diffuseBlueText[32];
   snprintf(diffuseBlueText, sizeof(diffuseBlueText), "%.2f", diffuse.b);
@@ -158,7 +158,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app,entity_getRef(entity), diffuseBlue, PROPERTY_MATERIAL_DIFFUSE_BLUE);
+  bind_entity_to_entity(app,entity_getRef(entity), diffuseBlue, PROPERTY_MATERIAL_DIFFUSE_BLUE);
   
   // specular
   ui_createTextField(
@@ -185,7 +185,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app,entity_getRef(entity), specularRed, PROPERTY_MATERIAL_SPECULAR_RED);
+  bind_entity_to_entity(app,entity_getRef(entity), specularRed, PROPERTY_MATERIAL_SPECULAR_RED);
   
   char specularGreenText[32];
   snprintf(specularGreenText, sizeof(specularGreenText), "%.2f", specular.g);
@@ -199,7 +199,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app,entity_getRef(entity), specularGreen, PROPERTY_MATERIAL_SPECULAR_GREEN);
+  bind_entity_to_entity(app,entity_getRef(entity), specularGreen, PROPERTY_MATERIAL_SPECULAR_GREEN);
   
   char specularBlueText[32];
   snprintf(specularBlueText, sizeof(specularBlueText), "%.2f", specular.b);
@@ -213,7 +213,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app,entity_getRef(entity), specularBlue, PROPERTY_MATERIAL_SPECULAR_BLUE);
+  bind_entity_to_entity(app,entity_getRef(entity), specularBlue, PROPERTY_MATERIAL_SPECULAR_BLUE);
 
       ui_createTextField(
       app, 
@@ -257,7 +257,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app, entity_getRef(entity), directionX, PROPERTY_LIGHT_DIRECTION_X);
+  bind_entity_to_entity(app, entity_getRef(entity), directionX, PROPERTY_LIGHT_DIRECTION_X);
 
   char directionYText[32];
   snprintf(directionYText, sizeof(directionYText), "%.9g", entity->lightComponent->direction[1]);
@@ -271,7 +271,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app, entity_getRef(entity), directionY, PROPERTY_LIGHT_DIRECTION_Y);
+  bind_entity_to_entity(app, entity_getRef(entity), directionY, PROPERTY_LIGHT_DIRECTION_Y);
 
   char directionZText[32];
   snprintf(directionZText, sizeof(directionZText), "%.9g", entity->lightComponent->direction[2]);
@@ -285,7 +285,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app, entity_getRef(entity), directionZ, PROPERTY_LIGHT_DIRECTION_Z);
+  bind_entity_to_entity(app, entity_getRef(entity), directionZ, PROPERTY_LIGHT_DIRECTION_Z);
 
   ui_createTextField(
       app,
@@ -309,7 +309,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app, entity_getRef(entity), intensity, PROPERTY_LIGHT_INTENSITY);
+  bind_entity_to_entity(app, entity_getRef(entity), intensity, PROPERTY_LIGHT_INTENSITY);
 
   ui_createTextField(
       app,
@@ -333,7 +333,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app, entity_getRef(entity), constant, PROPERTY_LIGHT_CONSTANT);
+  bind_entity_to_entity(app, entity_getRef(entity), constant, PROPERTY_LIGHT_CONSTANT);
 
   ui_createTextField(
       app,
@@ -357,7 +357,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app, entity_getRef(entity), linear, PROPERTY_LIGHT_LINEAR);
+  bind_entity_to_entity(app, entity_getRef(entity), linear, PROPERTY_LIGHT_LINEAR);
 
   ui_createTextField(
       app,
@@ -381,7 +381,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app, entity_getRef(entity), quadratic, PROPERTY_LIGHT_QUADRATIC);
+  bind_entity_to_entity(app, entity_getRef(entity), quadratic, PROPERTY_LIGHT_QUADRATIC);
 
   ui_createTextField(
       app,
@@ -405,7 +405,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app, entity_getRef(entity), cutOff, PROPERTY_LIGHT_CUT_OFF);
+  bind_entity_to_entity(app, entity_getRef(entity), cutOff, PROPERTY_LIGHT_CUT_OFF);
 
   ui_createTextField(
       app,
@@ -429,7 +429,7 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       EVENT_NUMBER_INPUT,
       lightPanel
   );
-  bind(app, entity_getRef(entity), outerCutOff, PROPERTY_LIGHT_OUTER_CUT_OFF);
+  bind_entity_to_entity(app, entity_getRef(entity), outerCutOff, PROPERTY_LIGHT_OUTER_CUT_OFF);
 
   ui_createTextField(
       app,
@@ -448,4 +448,70 @@ void ui_panels_createLightPanel(AppState *app, Entity* entity, float panelYstart
       (vec3){0.0f, 0.0f, 0.0f},
       entity->lightComponent->active ? "true" : "false", lightPanel
   );
+}
+
+EntityRef ui_panels_createWindowPanel(AppState *app, float panelYstart, float panelHeight)
+{
+    EntityRef windowPanel = ui_createPanel(
+        app,
+        uiBoundingBoxMat,
+        (vec3){545.0f, panelYstart, 3.0f},
+        (vec3){250.0f, panelHeight, 1.0f},
+        (vec3){0.0f, 0.0f, 0.0f},
+        ENTITY_REF_NONE
+    );
+
+    EntityRef panelToggleBtn = ui_createButton(
+        app,
+        flatColorUiGrayMat,
+        (vec3){545.0f, panelYstart, 0.0f},
+        (vec3){250.0f, 20.0f, 1.0f},
+        (vec3){0.0f, 0.0f, 0.0f},
+        "Window",
+        EVENT_TOGGLE_UI_PANEL,
+        windowPanel
+    );
+    bind_entity_to_entity(app, windowPanel, panelToggleBtn, PROPERTY_UI_EXPAND);
+
+    char* labels[] = {"uiScale", "canvasScale", "textScale"};
+    float values[] = {
+        app->windowState.uiScale,
+        app->windowState.canvasScale,
+        app->windowState.textScale
+    };
+    Bindings properties[] = {
+        PROPERTY_WINDOW_UI_SCALE,
+        PROPERTY_WINDOW_CANVAS_SCALE,
+        PROPERTY_WINDOW_TEXT_SCALE
+    };
+
+    for(int i = 0; i < 3; i++)
+    {
+        float y = panelYstart + 30.0f + i * 25.0f;
+        ui_createTextField(
+            app,
+            flatColorUiDarkGrayMat,
+            (vec3){555.0f, y, 1.0f},
+            (vec3){100.0f, 25.0f, 1.0f},
+            (vec3){0.0f, 0.0f, 0.0f},
+            labels[i],
+            windowPanel
+        );
+
+        char valueText[32];
+        snprintf(valueText, sizeof(valueText), "%.9g", values[i]);
+        EntityRef input = ui_createTextInput(
+            app,
+            textInputUiMat,
+            (vec3){680.0f, y, 1.0f},
+            (vec3){100.0f, 25.0f, 1.0f},
+            (vec3){0.0f, 0.0f, 0.0f},
+            valueText,
+            EVENT_NUMBER_INPUT,
+            windowPanel
+        );
+        bind_entity_to_global(app, input, properties[i]);
+    }
+
+    return windowPanel;
 }
