@@ -139,6 +139,7 @@ void initializeMeshComponent(MeshComponent* meshComponent){
     meshComponent->gpuData->EBO = 0;
     meshComponent->gpuData->drawMode = GL_TRIANGLES; // Default draw mode
     meshComponent->gpuData->numIndicies = 0;
+    meshComponent->castShadows = true;
 }
 
 void initializeMaterialComponent(MaterialComponent* materialComponent){

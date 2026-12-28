@@ -18,6 +18,10 @@ typedef struct RenderState {
     bool culling;
     int drawCallsCounter;
     bool debugDrawCalls;
+    unsigned int meshDrawCalls;
+    unsigned int uiMeshDrawCalls;
+    unsigned int textDrawCalls;
+    unsigned int shadowDrawCalls;
     bool blinnMode;
     bool gamma;
     GLuint depthMap;
@@ -37,5 +41,9 @@ typedef struct AppState AppState;
 
 RenderState renderDefaults(void);
 void render(RenderState *renderState, AppState *app);
+void showMeshDrawCalls(RenderState *renderState, AppState *app);
+void showUiMeshDrawCalls(RenderState *renderState, AppState *app);
+void showTextDrawCalls(RenderState *renderState, AppState *app);
+void showShadowDrawCalls(RenderState *renderState, AppState *app);
 
 #endif // RENDER_H

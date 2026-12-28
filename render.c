@@ -24,6 +24,7 @@ RenderState renderDefaults(void) {
     .culling=false,
     .drawCallsCounter=0,
     .debugDrawCalls=false,
+    .meshDrawCalls=0,
 
     .blinnMode=false,
     .gamma=false,
@@ -42,6 +43,15 @@ RenderState renderDefaults(void) {
 }
 
 void render(RenderState *renderState, AppState *app){
+
+    renderState->meshDrawCalls = 0;
+    renderState->uiMeshDrawCalls = 0;
+    renderState->textDrawCalls = 0;
+    renderState->shadowDrawCalls = 0;
+
+    // Start timer
+    static Measurement measurement = { .name = "render" };
+    measureStart(&measurement);
 
     // Clear the entire window
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -69,7 +79,15 @@ void render(RenderState *renderState, AppState *app){
                 GLfloat shin = app->entities[i].materialComponent->shininess;
                 GLuint diffMap = app->entities[i].materialComponent->diffuseMap;
                 bool useDiffMap = app->entities[i].materialComponent->useDiffuseMap;
-                renderMesh(renderState, app, app->entities[i].meshComponent->gpuData,app->entities[i].transformComponent,diff,amb,spec,shin,diffMap,app->views.main.camera,useDiffMap);
+                renderMesh(
+                    renderState, 
+                    app, 
+                    app->entities[i].meshComponent->gpuData,
+                    app->entities[i].transformComponent,
+                    diff,amb,spec,shin,diffMap,
+                    app->views.main.camera,
+                    useDiffMap
+                );
             }
         }
     }
@@ -83,17 +101,7 @@ void render(RenderState *renderState, AppState *app){
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, renderState->depthMapBuffer.FBO);
     
     glEnable(GL_DEPTH_TEST);
-        for(int i = 0; i < MAX_ENTITIES; i++) {
-            if(app->entities[i].alive == 1) {
-                if(app->entities[i].meshComponent->active == 1) {
-                    if(app->entities[i].uiComponent->active != 1){
-                        if(!app->entities[i].materialComponent->isPostProcessMaterial){
-                            depthshadow_renderToDepthTexture(renderState, app, app->entities[i].meshComponent->gpuData,app->entities[i].transformComponent);
-                        }
-                    }
-                }
-            }
-        }
+    renderShadows(renderState, app);
 
     // Enable color buffer writes again
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -109,7 +117,15 @@ void render(RenderState *renderState, AppState *app){
                    if(!app->entities[i].materialComponent->isPostProcessMaterial){
                      app->entities[i].meshComponent->gpuData->shaderProgram =
                          app->entities[i].lightComponent->active ? renderState->shaders.light : renderState->shaders.mesh;
-                     renderMesh(renderState, app,  app->entities[i].meshComponent->gpuData, app->entities[i].transformComponent, app->views.main.camera,app->entities[i].materialComponent );
+                     renderMesh(
+                        renderState, 
+                        app,  
+                        app->entities[i].meshComponent->gpuData, 
+                        app->entities[i].transformComponent, 
+                        app->views.main.camera,
+                        app->entities[i].materialComponent
+                    );
+                    renderState->meshDrawCalls++;
                    }
                     
                 }
@@ -168,10 +184,14 @@ void render(RenderState *renderState, AppState *app){
                             if(renderState->drawBoundingBoxes){
                                 if(app->entities[i].tag == BOUNDING_BOX){
                                     renderMesh(renderState, app, app->entities[i].meshComponent->gpuData,app->entities[i].transformComponent,app->views.ui.camera, app->entities[i].materialComponent);
+
+                                    renderState->uiMeshDrawCalls++;
                                 }
                             }else {
                                 if(app->entities[i].uiComponent->active == 1 && app->entities[i].tag != BOUNDING_BOX){
                                     renderMesh(renderState, app, app->entities[i].meshComponent->gpuData,app->entities[i].transformComponent,app->views.ui.camera, app->entities[i].materialComponent);
+
+                                    renderState->uiMeshDrawCalls++;
                                 }
                             }
                 }
@@ -211,6 +231,8 @@ void render(RenderState *renderState, AppState *app){
                                 (app->charScale * app->windowState.textScale),
                                 app->textColor
                             ); 
+
+                            renderState->textDrawCalls++;
                         }
                     }
             }
@@ -220,8 +242,69 @@ void render(RenderState *renderState, AppState *app){
    
     #endif
 
+    measureEnd(app,&measurement);
+
     // Swap the window buffers to show the new frame
+    static Measurement swapMeasurement = { .name = "swap" };
+    measureStart(&swapMeasurement);
     swapWindow(app);
+    measureEnd(app, &swapMeasurement);
+
+    showMeshDrawCalls(renderState,app);
+    showUiMeshDrawCalls(renderState,app);
+    showTextDrawCalls(renderState,app);
+    showShadowDrawCalls(renderState,app);
 }
 
+void showMeshDrawCalls(RenderState *renderState,AppState *app)
+{
+    static double drawCallsElapsedSeconds = 0.0;
+
+    drawCallsElapsedSeconds += app->delta_time;
+
+    if(drawCallsElapsedSeconds >= 1.0)
+    {
+        printf("3D mesh draw calls: %u\n", renderState->meshDrawCalls);
+        drawCallsElapsedSeconds = 0.0;
+    }
+}
+
+void showUiMeshDrawCalls(RenderState *renderState,AppState *app)
+{
+    static double drawCallsElapsedSeconds = 0.0;
+
+    drawCallsElapsedSeconds += app->delta_time;
+
+    if(drawCallsElapsedSeconds >= 1.0)
+    {
+        printf("UI mesh draw calls: %u\n", renderState->uiMeshDrawCalls);
+        drawCallsElapsedSeconds = 0.0;
+    }
+}
+
+void showTextDrawCalls(RenderState *renderState,AppState *app)
+{
+    static double drawCallsElapsedSeconds = 0.0;
+
+    drawCallsElapsedSeconds += app->delta_time;
+
+    if(drawCallsElapsedSeconds >= 1.0)
+    {
+        printf("text draw calls: %u\n", renderState->textDrawCalls);
+        drawCallsElapsedSeconds = 0.0;
+    }
+}
+
+void showShadowDrawCalls(RenderState *renderState,AppState *app)
+{
+    static double drawCallsElapsedSeconds = 0.0;
+
+    drawCallsElapsedSeconds += app->delta_time;
+
+    if(drawCallsElapsedSeconds >= 1.0)
+    {
+        printf("shadow draw calls: %u\n", renderState->shadowDrawCalls);
+        drawCallsElapsedSeconds = 0.0;
+    }
+}
 

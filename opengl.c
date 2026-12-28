@@ -4,6 +4,7 @@
 #include "app.h"
 #include "opengl.h"
 #include "api.h"
+#include "ecs.h"
 
 
 
@@ -87,10 +88,11 @@ void depthshadow_createFrameBuffer(GpuData *buffer)
     glBindFramebuffer(GL_FRAMEBUFFER, buffer->FBO);
 }
 
-void depthshadow_createDepthTexture(RenderState *renderState)
+GLuint depthshadow_createDepthTexture(RenderState *renderState)
 {
-    glGenTextures(1, &renderState->depthMap);
-    glBindTexture(GL_TEXTURE_2D, renderState->depthMap);
+    GLuint texture;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, renderState->shadowWidth, renderState->shadowHeight, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
     //glTexParameteri ( GL_TEXTURE_2D,  GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE );
     //glTexParameteri ( GL_TEXTURE_2D,  GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL );
@@ -101,6 +103,8 @@ void depthshadow_createDepthTexture(RenderState *renderState)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER); // GL_CLAMP_TO_EDGE?
     float borderColor[] = {0.0f, 1.0f, 0.0f, 1.0f}; // RGBA: bright green
     glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor);
+
+    return texture;
 }
 
 void depthshadow_createDepthCubemap(RenderState *renderState)
@@ -143,73 +147,156 @@ void depthshadow_setViewportForDepthMapShadowRender(RenderState *renderState, Vi
     
 }
 
-static bool myTempVar = true;
-
-void depthshadow_renderToDepthTexture(RenderState *renderState, AppState *app, GpuData *buffer,TransformComponent *transformComponent)
+void renderShadows(RenderState *renderState, AppState *app)
 {
-    for(int i = 0; i < app->lightsCount; i++){
-        if(myTempVar){
-            printf("light nr %d\n",i);
-            printf("entity id %d\n",app->lights[i].entityId);
-            printf("type %d\n",app->lights[i].lightType);
-        }
-       
-        switch(app->lights[i].lightType){
+    for(int k = 0; k < app->lightsCount; k++)  // k is light
+    {
+        // Skip inactive lights
+        if(app->entities[app->lights[k].entityId].alive != 1 || 
+            !app->entities[app->lights[k].entityId].lightComponent->active ||
+            !app->entities[app->lights[k].entityId].lightComponent->castShadows 
+        ) continue;
+
+        switch(app->lights[k].lightType)
+         {
             case POINT:
-                for(int j = 0; j < 6; j++){
-                    depthshadow_configureFrameBuffer(buffer,GL_TEXTURE_CUBE_MAP_POSITIVE_X + j,renderState->depthCubemap);
-                    depthshadow_setViewportForDepthMapShadowRender(renderState, app->views.full);
-                    glUseProgram(renderState->depthMapBuffer.shaderProgram);
-                    unsigned int modelLoc = glGetUniformLocation(renderState->depthMapBuffer.shaderProgram, "model");
-                    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, &transformComponent->transform[0][0]);
-                    glUniformMatrix4fv(glGetUniformLocation(renderState->depthMapBuffer.shaderProgram, "lightSpaceMatrix"), 1, GL_FALSE, (const GLfloat*)&renderState->lightSpaceMatrix[app->lights[i].lightSpaceMatrixIndex[j]][0][0]);  
-                    glBindVertexArray(buffer->VAO);
-                    glDrawArrays(GL_TRIANGLES, 0, buffer->vertexCount);
+                for(int j = 0; j < 6; j++) // j is cube-side texture
+                {
+                        // Set correct framebuffer texture
+                        depthshadow_configureFrameBuffer(
+                            &renderState->depthMapBuffer,
+                            GL_TEXTURE_CUBE_MAP_POSITIVE_X + j,
+                            renderState->depthCubemap
+                        );
+                        
+                        // Clear the texture
+                        depthshadow_setViewportForDepthMapShadowRender(renderState, app->views.full);
+                        
+                        // Set the light/render position
+                        glUseProgram(renderState->depthMapBuffer.shaderProgram);
+                        glUniformMatrix4fv(glGetUniformLocation(renderState->depthMapBuffer.shaderProgram, "lightSpaceMatrix"), 1, GL_FALSE, (const GLfloat*)&renderState->lightSpaceMatrix[app->lights[k].lightSpaceMatrixIndex[j]][0][0]);  
+                        
+                        for(int i = 0; i < MAX_ENTITIES; i++) // i is entity
+                        {
+                            if(app->entities[i].alive == 1) 
+                            {
+                                if(app->entities[i].meshComponent->active == 1 && app->entities[i].meshComponent->castShadows) {
+                                    if(app->entities[i].uiComponent->active != 1){
+                                        if(!app->entities[i].materialComponent->isPostProcessMaterial){
 
-                    // debug drawcalls
-                    if(renderState->debugDrawCalls){
-                            captureDrawCalls(renderState->shadowWidth,renderState->shadowHeight, renderState->drawCallsCounter++);
+                                            // Set object position
+                                            TransformComponent* transformComponent = app->entities[i].transformComponent;
+                                            unsigned int modelLoc = glGetUniformLocation(renderState->depthMapBuffer.shaderProgram, "model");
+                                            glUniformMatrix4fv(modelLoc, 1, GL_FALSE, &transformComponent->transform[0][0]);
+
+                                            // Set object geometry
+                                            GpuData* buffer = app->entities[i].meshComponent->gpuData;
+                                            glBindVertexArray(buffer->VAO);
+
+                                            // Draw
+                                            if(buffer->numIndicies != 0)
+                                            {
+                                                glDrawElements(
+                                                    buffer->drawMode, 
+                                                    buffer->numIndicies,
+                                                    GL_UNSIGNED_INT, 0);
+                                            }
+                                            else
+                                            {
+                                                glDrawArrays(buffer->drawMode, 0, buffer->vertexCount);
+                                            }
+
+                                            renderState->shadowDrawCalls++;
+
+                                            // debug drawcalls
+                                            if(renderState->debugDrawCalls){
+                                                    captureDrawCalls(renderState->shadowWidth,renderState->shadowHeight, renderState->drawCallsCounter++);
+                                            }
+
+                                            glBindVertexArray(0);
+                                            glBindTexture(GL_TEXTURE_2D, 0);
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
-
-                    glBindVertexArray(0);
-                    glBindTexture(GL_TEXTURE_2D, 0);
-                }
             break;
+
             case SPOT:
             case DIRECTIONAL:
-                depthshadow_configureFrameBuffer(buffer, GL_TEXTURE_2D,renderState->depthMap);
+                // Set correct framebuffer texture
+                depthshadow_configureFrameBuffer(
+                    &renderState->depthMapBuffer,
+                    GL_TEXTURE_2D,
+                    app->lights[k].shadowTexture
+                );
+                // Clear the texture
                 depthshadow_setViewportForDepthMapShadowRender(renderState, app->views.full);
+
+                // Set the light/render position
                 glUseProgram(renderState->depthMapBuffer.shaderProgram);
-                unsigned int modelLoc = glGetUniformLocation(renderState->depthMapBuffer.shaderProgram, "model");
-                glUniformMatrix4fv(modelLoc, 1, GL_FALSE, &transformComponent->transform[0][0]);
                 GLint sm = glGetUniformLocation(renderState->depthMapBuffer.shaderProgram, "lightSpaceMatrix");
                 glUniformMatrix4fv(
                     sm,       // location id to update on gpu
                     1,        // uploading one matrix
                     GL_FALSE, // No transpose of matrix
-                    (const GLfloat*)&renderState->lightSpaceMatrix[app->lights[i].lightSpaceMatrixIndex[0]][0][0]
-                );  
-                glBindVertexArray(buffer->VAO);
-                glDrawArrays(GL_TRIANGLES, 0, buffer->vertexCount);
+                    (const GLfloat*)&renderState->lightSpaceMatrix[app->lights[k].lightSpaceMatrixIndex[0]][0][0]
+                );
 
-                // debug drawcalls
-                if(renderState->debugDrawCalls){
-                        captureDrawCalls(renderState->shadowWidth,renderState->shadowHeight, renderState->drawCallsCounter++);
-                }
+                 for(int i = 0; i < MAX_ENTITIES; i++) // i is entity
+                    {
+                            if(app->entities[i].alive == 1) 
+                            {
+                                if(app->entities[i].meshComponent->active == 1 && app->entities[i].meshComponent->castShadows) {
+                                    if(app->entities[i].uiComponent->active != 1)
+                                    {
+                                        if(!app->entities[i].materialComponent->isPostProcessMaterial)
+                                        {
+                                            // Set object position
+                                            TransformComponent* transformComponent = app->entities[i].transformComponent;
+                                            unsigned int modelLoc = glGetUniformLocation(renderState->depthMapBuffer.shaderProgram, "model");
+                                            glUniformMatrix4fv(modelLoc, 1, GL_FALSE, &transformComponent->transform[0][0]);
 
-                glBindVertexArray(0);
-                glBindTexture(GL_TEXTURE_2D, 0);
+                                            // Set object geometry
+                                            GpuData* buffer = app->entities[i].meshComponent->gpuData;
+                                            glBindVertexArray(buffer->VAO);
+                                            
+                                            // Draw
+                                            if(buffer->numIndicies != 0)
+                                            {
+                                                glDrawElements(
+                                                    buffer->drawMode, 
+                                                    buffer->numIndicies,
+                                                    GL_UNSIGNED_INT, 0);
+                                            }
+                                            else
+                                            {
+                                                glDrawArrays(buffer->drawMode, 0, buffer->vertexCount);
+                                            }
+
+                                            renderState->shadowDrawCalls++;
+
+                                              // debug drawcalls
+                                            if(renderState->debugDrawCalls){
+                                                captureDrawCalls(renderState->shadowWidth,renderState->shadowHeight, renderState->drawCallsCounter++);
+                                            }
+
+                                            glBindVertexArray(0);
+                                            glBindTexture(GL_TEXTURE_2D, 0);
+                                        }
+                                    }
+                                }
+                            }
+                    }
             break;
 
             default: 
                 printf("Error: Unknown light type!\n");
             break;
         }
-        
     }
-    myTempVar = false;
 }
-
 
 /** 
  * @brief Setup buffer to render a mesh.
@@ -591,11 +678,6 @@ void renderMesh(
     glBindTexture(GL_TEXTURE_2D, material->specularMap);
     glUniform1i(glGetUniformLocation(buffer->shaderProgram, "material.specular"), 1);
 
-    // Assign depthMap to texture3 slot
-    glActiveTexture(GL_TEXTURE2);
-    glBindTexture(GL_TEXTURE_2D, renderState->depthMap);
-    glUniform1i(glGetUniformLocation(buffer->shaderProgram, "shadowMap"), 2);
-
     // Assign cubeDepthMap to texture4 slot
     glActiveTexture(GL_TEXTURE3);
     glBindTexture(GL_TEXTURE_CUBE_MAP, renderState->depthCubemap);
@@ -624,9 +706,8 @@ void renderMesh(
     glUniform4f(specularLocation, material->specular.r, material->specular.g, material->specular.b, material->specular.a);
 
         int spotLightCount = 0;
-       // int directionalLightCount = 0;
+        int directionalLightCount = 0;
         int pointLightCount = 0;
-        bool hasDirectionalLight = false;
         char uniformName[64];
     for(int i = 0; i < app->lightsCount; i++){
         int lightType = app->lights[i].lightType;
@@ -706,32 +787,62 @@ void renderMesh(
 
             spotLightCount++;
         }
-        if(lightType == DIRECTIONAL){
-            hasDirectionalLight = true;
+        if(lightType == DIRECTIONAL && directionalLightCount < 2)
+        {
+            // Where to read the texture from
+            int textureUnit = 4 + directionalLightCount;
+
+            glActiveTexture(GL_TEXTURE0 + textureUnit);
+            glBindTexture(GL_TEXTURE_2D, app->lights[i].shadowTexture); // id for the texture
+
+            snprintf(
+                uniformName, sizeof(uniformName),
+                "shadowMaps[%d]", directionalLightCount // place in shader samplerarray
+            );
+
+            glUniform1i(
+                glGetUniformLocation(buffer->shaderProgram, uniformName),
+                textureUnit
+            );
+
             // Set cast shadows uniform
-            GLint castShadowLocation = glGetUniformLocation(buffer->shaderProgram, "dirLight.castShadows");
+            snprintf(uniformName, sizeof(uniformName),"dirLights[%d].castShadows", directionalLightCount);
+            GLint castShadowLocation = glGetUniformLocation(buffer->shaderProgram, uniformName);
             glUniform1i(castShadowLocation,lightEntity->lightComponent->castShadows); 
+
+            // Set space index uniform
+            snprintf(uniformName, sizeof(uniformName),"dirLights[%d].lightSpaceIndex", directionalLightCount);
+            GLint lightSpaceIndexLocation = glGetUniformLocation(buffer->shaderProgram, uniformName);
+            glUniform1i(lightSpaceIndexLocation, app->lights[i].lightSpaceMatrixIndex[0]);
 
              // Set lightColor uniform
             GLint lightColorLocation = glGetUniformLocation(buffer->shaderProgram, "lightColor");
             glUniform3f(lightColorLocation, 1.0f,0.0f,0.0f);
 
             // Set the light ambient uniform
-            GLint lightAmbientLocation = glGetUniformLocation(buffer->shaderProgram, "dirLight.ambient");
-            glUniform3f(lightAmbientLocation, lightEntity->lightComponent->ambient.r, lightEntity->lightComponent->ambient.g, lightEntity->lightComponent->ambient.b); 
+            snprintf(uniformName, sizeof(uniformName),"dirLights[%d].ambient", directionalLightCount);
+            GLint lightAmbientLocation = glGetUniformLocation(buffer->shaderProgram, uniformName);
+            glUniform3f(lightAmbientLocation, 
+                lightEntity->lightComponent->ambient.r, 
+                lightEntity->lightComponent->ambient.g, 
+                lightEntity->lightComponent->ambient.b); 
 
             // Set the light diffuse uniform
-            GLint lightDiffuseLocation = glGetUniformLocation(buffer->shaderProgram, "dirLight.diffuse");
+            snprintf(uniformName, sizeof(uniformName),"dirLights[%d].diffuse", directionalLightCount);
+            GLint lightDiffuseLocation = glGetUniformLocation(buffer->shaderProgram, uniformName);
             glUniform3f(lightDiffuseLocation, lightDiffuse.r, lightDiffuse.g, lightDiffuse.b);
 
             // Set the light specular uniform
-            GLint lightSpecularLocation = glGetUniformLocation(buffer->shaderProgram, "dirLight.specular");
+            snprintf(uniformName, sizeof(uniformName),"dirLights[%d].specular", directionalLightCount);
+            GLint lightSpecularLocation = glGetUniformLocation(buffer->shaderProgram, uniformName);
             glUniform3f(lightSpecularLocation, lightSpecular.r, lightSpecular.g, lightSpecular.b);
 
             // Set the light direction uniform
-            GLint lightDirLocation = glGetUniformLocation(buffer->shaderProgram, "dirLight.direction");
+            snprintf(uniformName, sizeof(uniformName),"dirLights[%d].direction", directionalLightCount);
+            GLint lightDirLocation = glGetUniformLocation(buffer->shaderProgram, uniformName);
            // glUniform3f(lightDirLocation, lightEntity->lightComponent->direction[0], lightEntity->lightComponent->direction[1], lightEntity->lightComponent->direction[2]);
             glUniform3f(lightDirLocation, lightEntity->lightComponent->direction[0], lightEntity->lightComponent->direction[1], lightEntity->lightComponent->direction[2]);
+            directionalLightCount++;
         }
         if(lightType == POINT && pointLightCount < 1){
             // Set lightColor uniform
@@ -778,7 +889,7 @@ void renderMesh(
     } 
     glUniform1i(glGetUniformLocation(buffer->shaderProgram, "pointLightCount"), pointLightCount);
     glUniform1i(glGetUniformLocation(buffer->shaderProgram, "spotLightCount"), spotLightCount);
-    glUniform1i(glGetUniformLocation(buffer->shaderProgram, "hasDirectionalLight"), hasDirectionalLight);
+    glUniform1i(glGetUniformLocation(buffer->shaderProgram, "directionalLightCount"), directionalLightCount);
 
 
 

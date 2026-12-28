@@ -103,6 +103,9 @@ void update(InputState *inputState, RenderState *renderState, AppState *app){
     app->delta_time = (currentTime - app->last_frame_time) / 1000.0f;
 
     displayFps(app, currentTime);
+
+    static Measurement measurement = { .name = "update" };
+    measureStart(&measurement);
     
     // Systems
     cameraSystem(inputState, app);
@@ -122,6 +125,32 @@ void update(InputState *inputState, RenderState *renderState, AppState *app){
     helperSystem(app);
     modelSystem(app);
     bindingSystem(app);
+    
+   /*  static double totalMilliseconds = 0.0;
+    static double elapsedSeconds = 0.0;
+    static unsigned int sampleCount = 0; */
+
+    measureEnd(app,&measurement);
+    //Uint64 updateEnd = SDL_GetPerformanceCounter();
+    
+    /* double updateMilliseconds = 
+    (double)(updateEnd - updateStart) * 1000.0 /
+    SDL_GetPerformanceFrequency();
+    
+    totalMilliseconds += updateMilliseconds;
+    elapsedSeconds += app->delta_time;
+    sampleCount++;
+    
+    if(elapsedSeconds >= 1.0)
+    {
+        printf("Update average: %.3f ms\n", totalMilliseconds / sampleCount);
+
+        totalMilliseconds = 0.0;
+        elapsedSeconds = 0.0;
+        sampleCount = 0;
+
+    } */
+
     inputState->prevMouseLeftDown = inputState->mouseLeftButtonPressed;
 
     app->last_frame_time = currentTime;

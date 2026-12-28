@@ -236,6 +236,7 @@ typedef struct Light {
     int lightType;
     int entityId;
     int lightSpaceMatrixIndex[9];
+    GLuint shadowTexture;
 } Light;
 
 typedef struct Cubemap {

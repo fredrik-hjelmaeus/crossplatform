@@ -54,7 +54,7 @@ void scene_init(RenderState *renderState, AppState *app){
     // Depth buffer
     depthshadow_createFrameBuffer(&renderState->depthMapBuffer);
     // Depth texture
-    depthshadow_createDepthTexture(renderState);
+    renderState->depthMap = depthshadow_createDepthTexture(renderState);
     //depthshadow_createDepthCubemap();
   //  depthshadow_configureFrameBuffer(&renderState->depthMapBuffer);
     //depthshadow_configureCubeMapFrameBuffer(&renderState->depthMapBuffer);
@@ -131,7 +131,7 @@ void scene_init(RenderState *renderState, AppState *app){
       (vec3){0.0f, -5.0f, -5.0f}, // Dir
       DIRECTIONAL
     ); 
-   /*  scene_createLight(
+    scene_createLight(
       renderState, 
       app, 
       lightMaterial,
@@ -140,7 +140,7 @@ void scene_init(RenderState *renderState, AppState *app){
       (vec3){0.0f, 0.0f, 0.0f}, // Rot
       (vec3){0.0f, -5.0f, -5.0f}, // Dir
       DIRECTIONAL
-    ); */
+    ); 
 
    /*  vec3 points[] = {
       {2.1,2.3,2.3},

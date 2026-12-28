@@ -130,3 +130,27 @@ void updateWindowMetrics(AppState* app)
     window->pixelScaleY = (float)window->drawableHeight / window->windowHeight;
 }
 
+void measureStart(Measurement* measurement)
+{
+    measurement->start = SDL_GetPerformanceCounter();
+}
+
+void measureEnd(AppState *app, Measurement* measurement)
+{
+    double renderMilliseconds = (double)(SDL_GetPerformanceCounter()-measurement->start) * 1000.0 /
+        SDL_GetPerformanceFrequency();
+    
+    measurement->totalMilliseconds += renderMilliseconds;
+    measurement->elapsedSeconds += app->delta_time;
+    measurement->sampleCount++;
+    
+    if(measurement->elapsedSeconds >= 1.0)
+    {
+        printf("%s average: %.3f ms\n", measurement->name, measurement->totalMilliseconds / measurement->sampleCount);
+        printf("--------------\n");
+
+        measurement->totalMilliseconds = 0.0;
+        measurement->elapsedSeconds = 0.0;
+        measurement->sampleCount = 0;
+    }
+}

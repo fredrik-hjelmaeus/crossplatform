@@ -74,6 +74,7 @@ typedef struct MeshComponent {
     unsigned int* indices;
     size_t indexCount;
     GpuData* gpuData;
+    bool castShadows;
 } MeshComponent;
 
 typedef struct LineComponent {

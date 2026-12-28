@@ -149,11 +149,24 @@ int scene_createLight(
     ASSERT(app->lightsCount < MAX_LIGHTS, "Too many lights");
     app->lights[app->lightsCount].entityId = entity->id;
     app->lights[app->lightsCount].lightType = type;
+    app->lights[app->lightsCount].shadowTexture = 0;
+
+    if(type == DIRECTIONAL)
+    {
+        ASSERT(app->lightsCount < 9, "Too many light-space matrices");
+    
+        app->lights[app->lightsCount].lightSpaceMatrixIndex[0] = app->lightsCount;
+    
+        // Add shadow texture
+        app->lights[app->lightsCount].shadowTexture = depthshadow_createDepthTexture(renderState);
+
+    }
     
     createDirectionalLightSpace(renderState, app, app->lightsCount);
     app->lightsCount++;
 
     if(type == DIRECTIONAL){
+
         vec3 endPosition;
         vec3 normalized_direction;
         vec3_norm(normalized_direction,direction);
