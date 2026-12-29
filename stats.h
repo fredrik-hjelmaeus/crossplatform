@@ -16,9 +16,16 @@ typedef struct MemoryStats {
     size_t cpuBytes;
 } MemoryStats;
 
+typedef struct GpuStats {
+    double totalMilliseconds;
+    double elapsedSeconds;
+    unsigned int sampleCount;
+} GpuStats;
+
 typedef struct Stats {
     FrameStats frame;
     MemoryStats memory;
+    GpuStats gpu;
 } Stats;
 
 Stats initStats(void);

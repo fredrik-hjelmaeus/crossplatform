@@ -186,6 +186,9 @@ void appInit(AppState *app, RenderState *renderState,Stats *stats){
    
     if (!createOpenGLContext(renderState, app)) exit(1);
 
+    opengl_printInfo();
+    opengl_initGpuMeasurement();
+
     app->windowState.uiScale = 1.0;
     app->windowState.canvasScale = 1.0;
     app->windowState.textScale = 1.0;

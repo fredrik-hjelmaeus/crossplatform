@@ -35,8 +35,8 @@ RenderState renderDefaults(void) {
     .lightSpaceMatrix={{0}},
     .postProcessBuffer={0},
     .showDepthMap=false,
-    .shadowWidth=2048,
-    .shadowHeight=2048,
+    .shadowWidth=1024,
+    .shadowHeight=1024,
     .shadows = true,
     .shaders = {0},
     };
@@ -49,9 +49,35 @@ void render(RenderState *renderState, AppState *app,Stats *stats){
     stats->frame.textDrawCalls = 0;
     stats->frame.shadowDrawCalls = 0;
 
+    double gpuMilliseconds;
+
+    if(opengl_tryGetGpuMilliseconds(&gpuMilliseconds))
+    {
+        stats->gpu.totalMilliseconds += gpuMilliseconds;
+        stats->gpu.sampleCount++;
+    }
+
+    stats->gpu.elapsedSeconds += app->delta_time;
+
+    if(stats->gpu.elapsedSeconds >= 1.0)
+    {
+        if(stats->gpu.sampleCount > 0)
+        {
+            printf(
+                "GPU render average: %.3f ms (%u samples)\n",
+                stats->gpu.totalMilliseconds / stats->gpu.sampleCount,
+                stats->gpu.sampleCount
+            );
+        }
+
+        stats->gpu = (GpuStats){0};
+    }
+
+
     // Start timer
     static Measurement measurement = { .name = "render" };
     measureStart(&measurement);
+    bool measuringGpu = opengl_beginGpuMeasurement();
 
     // Clear the entire window
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -242,6 +268,10 @@ void render(RenderState *renderState, AppState *app,Stats *stats){
    
     #endif
 
+    if(measuringGpu)
+    {
+        opengl_endGpuMeasurement();
+    }
     measureEnd(app,&measurement);
 
     // Swap the window buffers to show the new frame

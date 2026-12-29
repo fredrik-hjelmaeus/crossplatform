@@ -1637,3 +1637,67 @@ GLuint setupFontAtlas(Stats *stats)
     return texture;
 }
 
+void opengl_printInfo(void)
+{
+    printf("GPU: %s\n", (const char*)glGetString(GL_RENDERER));
+    printf("OpenGL: %s\n", (const char*)glGetString(GL_VERSION));
+    printf("GLSL: %s\n", (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION));
+
+    GLint timerBits = 0;
+
+    glGetQueryiv(
+        GL_TIME_ELAPSED,
+        GL_QUERY_COUNTER_BITS,
+        &timerBits
+    );
+
+    printf("GPU elapsed timer: %d bits\n", timerBits);
+}
+
+static GLuint gpuRenderQuery = 0;
+static bool gpuMeasurementPending = false;
+
+void opengl_initGpuMeasurement(void)
+{
+    glGenQueries(1, &gpuRenderQuery);
+}
+
+bool opengl_beginGpuMeasurement(void)
+{
+    if(gpuRenderQuery == 0 || gpuMeasurementPending) return false;
+
+    glBeginQuery(GL_TIME_ELAPSED, gpuRenderQuery);
+    gpuMeasurementPending = true;
+    return true;
+}
+
+void opengl_endGpuMeasurement(void)
+{
+    glEndQuery(GL_TIME_ELAPSED);
+}
+
+bool opengl_tryGetGpuMilliseconds(double* milliseconds)
+{
+    if(!gpuMeasurementPending) return false;
+
+    GLint available = GL_FALSE;
+    glGetQueryObjectiv(
+        gpuRenderQuery, GL_QUERY_RESULT_AVAILABLE, &available
+    );
+
+    if(!available) return false;
+
+    GLuint64 nanoseconds = 0;
+    glGetQueryObjectui64v(
+        gpuRenderQuery, GL_QUERY_RESULT, &nanoseconds
+    );
+
+    *milliseconds = (double)nanoseconds / 1000000.0;
+    gpuMeasurementPending = false;
+    return true;
+}
+
+
+
+
+

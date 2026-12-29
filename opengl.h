@@ -46,4 +46,10 @@ void depthshadow_configureFrameBuffer(GpuData* buffer, GLenum textureTarget, GLu
  */
 void setFontProjection(GpuData *buffer,View view);
 void renderShadows(RenderState *renderState, AppState *app, Stats *stats);
+void opengl_printInfo(void);
+void opengl_initGpuMeasurement(void);
+bool opengl_beginGpuMeasurement(void);
+void opengl_endGpuMeasurement(void);
+bool opengl_tryGetGpuMilliseconds(double* milliseconds);
+
 #endif // End of the OPENGL_H definition
