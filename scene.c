@@ -50,7 +50,7 @@ void scene_init(RenderState *renderState, AppState *app,Stats *stats){
    app->views.main.camera->target[2] = 0.0f;
     
     // Assets
-    initFont(renderState, app);
+    initFont(renderState, app, stats);
    
     // Depth buffer
     depthshadow_createFrameBuffer(&renderState->depthMapBuffer);
@@ -59,7 +59,7 @@ void scene_init(RenderState *renderState, AppState *app,Stats *stats){
     //depthshadow_createDepthCubemap();
   //  depthshadow_configureFrameBuffer(&renderState->depthMapBuffer);
     //depthshadow_configureCubeMapFrameBuffer(&renderState->depthMapBuffer);
-    assets_init(renderState);
+    assets_init(renderState, stats);
   
  //  TextureData oldBricksTest = loadTexture("./Assets/oldbricks.jpg");
   
@@ -75,7 +75,7 @@ void scene_init(RenderState *renderState, AppState *app,Stats *stats){
     ObjGroup* teapot = obj_loadFile("./Assets/teapot.obj");*/
   //  ObjGroup* dragon = obj_loadFile("./Assets/dragon.obj");   
    // ObjGroup* textured_objects = obj_loadFile("./Assets/textured_objects.obj");
-    ObjGroup* skp_arbetsrum = obj_loadFile(renderState, app, "./Assets/arbetsrum_FINAL.obj");
+    ObjGroup* skp_arbetsrum = obj_loadFile(renderState, app, "./Assets/arbetsrum_FINAL.obj", stats);
  
     // Main viewport objects (3d scene) x,y,z coords is a world space coordinate (not yet implemented?).
   

@@ -89,6 +89,28 @@ void depthshadow_createFrameBuffer(GpuData *buffer)
     glBindFramebuffer(GL_FRAMEBUFFER, buffer->FBO);
 }
 
+// Inspect GPU texture formats here; Stats only receives dimensions and bit counts.
+static void addBoundTextureToStats(Stats *stats, GLenum target, bool hasMipmaps)
+{
+    GLint width = 0, height = 0;
+    glGetTexLevelParameteriv(target, 0, GL_TEXTURE_WIDTH, &width);
+    glGetTexLevelParameteriv(target, 0, GL_TEXTURE_HEIGHT, &height);
+
+    GLenum components[] = {
+        GL_TEXTURE_RED_SIZE, GL_TEXTURE_GREEN_SIZE,
+        GL_TEXTURE_BLUE_SIZE, GL_TEXTURE_ALPHA_SIZE, GL_TEXTURE_DEPTH_SIZE
+    };
+    unsigned int bitsPerPixel = 0;
+    for(size_t i = 0; i < sizeof(components) / sizeof(components[0]); i++)
+    {
+        GLint bits = 0;
+        glGetTexLevelParameteriv(target, 0, components[i], &bits);
+        bitsPerPixel += (unsigned int)bits;
+    }
+
+    stats_addTexture(stats, width, height, bitsPerPixel, hasMipmaps);
+}
+
 GLuint depthshadow_createDepthTexture(RenderState *renderState,Stats *stats)
 {
     GLuint texture;
@@ -105,13 +127,14 @@ GLuint depthshadow_createDepthTexture(RenderState *renderState,Stats *stats)
         &depthBits
     );
 
-    stats->memory.textureBytes += depthBits;
+    stats_addTexture(stats, renderState->shadowWidth,
+                     renderState->shadowHeight, (unsigned int)depthBits, false);
 
     printf(
-        "Shadow texture: %d x %d, depth: %zu bits\n",
+        "Shadow texture: %d x %d, depth: %i bits\n",
         renderState->shadowWidth,
         renderState->shadowHeight,
-        stats->memory.textureBytes
+        depthBits
     );
 
     //glTexParameteri ( GL_TEXTURE_2D,  GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE );
@@ -127,13 +150,14 @@ GLuint depthshadow_createDepthTexture(RenderState *renderState,Stats *stats)
     return texture;
 }
 
-void depthshadow_createDepthCubemap(RenderState *renderState)
+void depthshadow_createDepthCubemap(RenderState *renderState, Stats *stats)
 {
     glGenTextures(1, &renderState->depthCubemap);
     glBindTexture(GL_TEXTURE_CUBE_MAP, renderState->depthCubemap);
     for (unsigned int i = 0; i < 6; ++i)
     {
         glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_DEPTH_COMPONENT, renderState->shadowWidth, renderState->shadowHeight, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+        addBoundTextureToStats(stats, GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, false);
     }
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -1312,7 +1336,7 @@ void renderMesh(
    glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-GLuint setupTexture(RenderState *renderState, TextureData textureData){
+GLuint setupTexture(RenderState *renderState, TextureData textureData, Stats *stats){
     GLuint texture;
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
@@ -1345,6 +1369,7 @@ GLuint setupTexture(RenderState *renderState, TextureData textureData){
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, textureData.width, textureData.height, 0, GL_RGB, GL_UNSIGNED_BYTE, textureData.data);
     }
     glGenerateMipmap(GL_TEXTURE_2D);
+    addBoundTextureToStats(stats, GL_TEXTURE_2D, true);
 
     stbi_image_free(textureData.data);
     return texture;
@@ -1441,7 +1466,7 @@ void renderText(AppState *app, GpuData *buffer, char *text, float x, float y, fl
     glBlendFunc(GL_ONE, GL_ZERO);
 }
 
-void setupFontTextures(AppState *app, char* fontPath,int fontSize)
+void setupFontTextures(AppState *app, char* fontPath,int fontSize, Stats *stats)
 {
     
     // Start the library
@@ -1502,6 +1527,7 @@ void setupFontTextures(AppState *app, char* fontPath,int fontSize)
         GL_UNSIGNED_BYTE,
         NULL // here is the pixel buffer on cpu
     );
+    addBoundTextureToStats(stats, GL_TEXTURE_2D, false);
     // set texture options
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -1565,7 +1591,7 @@ void setupFontTextures(AppState *app, char* fontPath,int fontSize)
 
 }
 
-GLuint setupFontAtlas(void)
+GLuint setupFontAtlas(Stats *stats)
 {
     // Clear background by giving pixels with null, meaning nothing
     unsigned char* pixels = calloc((size_t)width * height, sizeof(*pixels));
@@ -1595,6 +1621,7 @@ GLuint setupFontAtlas(void)
         GL_UNSIGNED_BYTE,
         pixels
     );
+    addBoundTextureToStats(stats, GL_TEXTURE_2D, false);
 
     // We have transfered values over to gpu, sowe  are done with cpu memory
     free(pixels);

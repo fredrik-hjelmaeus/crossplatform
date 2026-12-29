@@ -3,6 +3,7 @@
 
 typedef struct RenderState RenderState;
 typedef struct AppState AppState;
+typedef struct Stats Stats;
 
 #include "ecs-types.h"
 
@@ -26,7 +27,7 @@ void addIndexToCursorTextSelection(AppState *app, unsigned int index);
  * After this the projection matrix for the font need to be set using setFontProjection.
  * And then you can render text using renderText.
  */
-void initFont(RenderState *renderState, AppState *app);
+void initFont(RenderState *renderState, AppState *app, Stats *stats);
 
 
 #endif

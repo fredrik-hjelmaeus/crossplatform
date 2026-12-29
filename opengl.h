@@ -22,10 +22,10 @@ void renderMesh(RenderState *renderState, AppState *app, GpuData* buffer,Transfo
 
 GLuint opengl_setupMaterial(const char* vertexPath,const char* fragmentPath);
 void setupMesh(Vertex* vertices, int vertexCount, unsigned int* indices, int indexCount, GpuData* buffer);
-GLuint setupTexture(RenderState *renderState, TextureData textureData);
+GLuint setupTexture(RenderState *renderState, TextureData textureData, Stats *stats);
 
-void setupFontTextures(AppState *app, char* fontPath,int fontSize);
-GLuint setupFontAtlas(void);
+void setupFontTextures(AppState *app, char* fontPath,int fontSize, Stats *stats);
+GLuint setupFontAtlas(Stats *stats);
 void setupFontMesh(GpuData *buffer);
 void renderText(AppState *app, GpuData *buffer, char *text, float x, float y, float scale, Color color);
 void renderLine(RenderState* renderState, TransformComponent* transformComponent,LineComponent* lineComponent, Camera* camera,AppState *app);
@@ -36,7 +36,7 @@ void setupPoints(GLfloat* positions,int numPoints, GpuData* buffer);
 // Shadow maps
 void depthshadow_createFrameBuffer(GpuData* buffer);
 GLuint depthshadow_createDepthTexture(RenderState *renderState,Stats *stats);
-void depthshadow_createDepthCubemap(RenderState *renderState);
+void depthshadow_createDepthCubemap(RenderState *renderState, Stats *stats);
 void depthshadow_setViewportForDepthMapShadowRender(RenderState *renderState, View view);
 void depthshadow_configureFrameBuffer(GpuData* buffer, GLenum textureTarget, GLuint depthMap);
 

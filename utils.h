@@ -3,6 +3,7 @@
 
 typedef struct RenderState RenderState;
 typedef struct AppState AppState;
+typedef struct Stats Stats;
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -51,7 +52,6 @@ Rectangle convertViewRectangleToSDLCoordinates(View view,int windowHeight);
 void convertUIcoordinateToWindowcoordinates(View view, TransformComponent* transformComponent, int windowHeight,int windowWidth,vec2 convertedPoint);
 void captureDrawCalls(int width, int height, int drawCallsCounter);
 float deg2rad(float degrees);
-GLuint setupTexture(RenderState *renderState, TextureData textureData);
 void floatToString(float f,int len, char* c);
 
 // Memory
@@ -83,9 +83,9 @@ Material* getMaterial(AppState *app, int index);
 void obj_runTests(void);
 void obj_handleFaceLine(char* line, int* vf, int* tf, int* vn, int* vfCount, int* tfCount, int* vnCount, int* faceLineCount);
 char* obj_handleFilePath(AppState *app, const char* filepath);
-ObjGroup* obj_loadFile(RenderState *renderState, AppState *app, const char *filepath);
-void obj_parseMaterial(RenderState *renderState, AppState *app, const char *filepath);
-bool obj_processTextureMap(RenderState *renderState, AppState *app, char* mtlLine,const char* mapType,GLuint* map);
+ObjGroup* obj_loadFile(RenderState *renderState, AppState *app, const char *filepath, Stats *stats);
+void obj_parseMaterial(RenderState *renderState, AppState *app, const char *filepath, Stats *stats);
+bool obj_processTextureMap(RenderState *renderState, AppState *app, char* mtlLine,const char* mapType,GLuint* map, Stats *stats);
 
 // Math
 void vec3_subtract(vec3 a, vec3 b, vec3* result);

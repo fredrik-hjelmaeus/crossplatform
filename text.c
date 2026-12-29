@@ -350,8 +350,8 @@ char specialLeftShiftHandling(char c){
  * After this the projection matrix for the font need to be set using setFontProjection.
  * And then you can render text using renderText.
  */
-void initFont(RenderState *renderState, AppState *app){
-    setupFontTextures(app, "./Assets/ARIAL.TTF",app->fontSize);
+void initFont(RenderState *renderState, AppState *app, Stats *stats){
+    setupFontTextures(app, "./Assets/ARIAL.TTF",app->fontSize, stats);
     setupFontMesh(&renderState->gpuFontData);
 }
 

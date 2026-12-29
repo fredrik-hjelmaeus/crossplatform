@@ -10,4 +10,4 @@ extern struct Material flatColorUiDarkGrayMat;
 extern struct Material flatColorUiGrayMat;
 extern struct Material uiBoundingBoxMat;
 
-void assets_init(RenderState *renderState);
+void assets_init(RenderState *renderState, Stats *stats);

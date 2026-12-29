@@ -1,5 +1,6 @@
 #include "render.h"
 #include "assets.h"
+#include "opengl.h"
 
 struct Material objectMaterial;
 struct Material lightMaterial;
@@ -9,13 +10,13 @@ struct Material flatColorUiDarkGrayMat;
 struct Material flatColorUiGrayMat;
 struct Material uiBoundingBoxMat;
 
-void assets_init(RenderState *renderState){
+void assets_init(RenderState *renderState, Stats *stats){
    TextureData containerTextureData = loadTexture("./Assets/container.jpg");
-   GLuint containerMap = setupTexture(renderState, containerTextureData);
+   GLuint containerMap = setupTexture(renderState, containerTextureData, stats);
    TextureData containerTwoTextureData = loadTexture("./Assets/container2.png");
-   GLuint containerTwoMap = setupTexture(renderState, containerTwoTextureData);
+   GLuint containerTwoMap = setupTexture(renderState, containerTwoTextureData, stats);
    TextureData containerTwoSpecTextureData = loadTexture("./Assets/container2_specular.png");
-   GLuint containerTwoSpecularMap = setupTexture(renderState, containerTwoSpecTextureData);
+   GLuint containerTwoSpecularMap = setupTexture(renderState, containerTwoSpecTextureData, stats);
 
 
     objectMaterial = (struct Material){

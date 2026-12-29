@@ -2,6 +2,7 @@
 #define STATS_H
 
 #include <stddef.h>
+#include <stdbool.h>
 
 typedef struct FrameStats {
     unsigned int meshDrawCalls;
@@ -21,5 +22,10 @@ typedef struct Stats {
 } Stats;
 
 Stats initStats(void);
+
+// Adds nominal storage for one uncompressed 2D image and its optional mip chain.
+// This does not measure driver allocation, padding or metadata.
+void stats_addTexture(Stats* stats, int width, int height,
+                      unsigned int bitsPerPixel, bool hasMipmaps);
 
 #endif
