@@ -84,13 +84,14 @@ typedef struct AppState {
 
 typedef struct InputState InputState;
 typedef struct RenderState RenderState;
+typedef struct Stats Stats;
 
 AppState appDefaults(void);
-void update(InputState *inputState, RenderState *renderState, AppState *app);
+void update(InputState *inputState, RenderState *renderState, AppState *app,Stats *stats);
 
 void initProgram(AppState *app);
-void appInit(AppState *app, RenderState *renderState);
-int appRun(AppState *app, RenderState *renderState, InputState *inputState);
+void appInit(AppState *app, RenderState *renderState,Stats *stats);
+int appRun(AppState *app, RenderState *renderState, InputState *inputState,Stats *stats);
 
 #define ASSET_MEMORY_SIZE 5000000
 #define UI_MEMORY_SIZE 5000000

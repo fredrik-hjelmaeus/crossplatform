@@ -1,3 +1,4 @@
+#include "stats.h"
 #include "render.h"
 #include "types.h"
 #include "linmath.h"
@@ -88,12 +89,31 @@ void depthshadow_createFrameBuffer(GpuData *buffer)
     glBindFramebuffer(GL_FRAMEBUFFER, buffer->FBO);
 }
 
-GLuint depthshadow_createDepthTexture(RenderState *renderState)
+GLuint depthshadow_createDepthTexture(RenderState *renderState,Stats *stats)
 {
     GLuint texture;
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, renderState->shadowWidth, renderState->shadowHeight, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+
+    GLint depthBits = 0;
+    // Read back the bits for stats
+    glGetTexLevelParameteriv(
+        GL_TEXTURE_2D,
+        0,
+        GL_TEXTURE_DEPTH_SIZE,
+        &depthBits
+    );
+
+    stats->memory.textureBytes += depthBits;
+
+    printf(
+        "Shadow texture: %d x %d, depth: %zu bits\n",
+        renderState->shadowWidth,
+        renderState->shadowHeight,
+        stats->memory.textureBytes
+    );
+
     //glTexParameteri ( GL_TEXTURE_2D,  GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE );
     //glTexParameteri ( GL_TEXTURE_2D,  GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL );
     glTexParameteri ( GL_TEXTURE_2D,  GL_TEXTURE_COMPARE_MODE, GL_NONE );
@@ -147,7 +167,7 @@ void depthshadow_setViewportForDepthMapShadowRender(RenderState *renderState, Vi
     
 }
 
-void renderShadows(RenderState *renderState, AppState *app)
+void renderShadows(RenderState *renderState, AppState *app, Stats *stats)
 {
     for(int k = 0; k < app->lightsCount; k++)  // k is light
     {
@@ -206,7 +226,7 @@ void renderShadows(RenderState *renderState, AppState *app)
                                                 glDrawArrays(buffer->drawMode, 0, buffer->vertexCount);
                                             }
 
-                                            renderState->shadowDrawCalls++;
+                                            stats->frame.shadowDrawCalls++;
 
                                             // debug drawcalls
                                             if(renderState->debugDrawCalls){
@@ -275,7 +295,7 @@ void renderShadows(RenderState *renderState, AppState *app)
                                                 glDrawArrays(buffer->drawMode, 0, buffer->vertexCount);
                                             }
 
-                                            renderState->shadowDrawCalls++;
+                                            stats->frame.shadowDrawCalls++;
 
                                               // debug drawcalls
                                             if(renderState->debugDrawCalls){

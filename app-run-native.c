@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include "ecs-systems.h"
 
-int appRun(AppState *app, RenderState *renderState, InputState *inputState)
+int appRun(AppState *app, RenderState *renderState, InputState *inputState,Stats *stats)
 {
     //------------------------------------------------------
     // Main loop
@@ -16,8 +16,8 @@ int appRun(AppState *app, RenderState *renderState, InputState *inputState)
     // native code
     while(app->running) {
         input(inputState, renderState, app);
-        update(inputState, renderState, app);
-        render(renderState, app);
+        update(inputState, renderState, app, stats);
+        render(renderState, app, stats);
         debugSystem(renderState);
     }
 

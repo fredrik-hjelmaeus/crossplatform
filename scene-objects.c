@@ -107,6 +107,7 @@ void scene_drawLine(AppState *app,vec3* points, int pointCount)
 int scene_createLight(
     RenderState *renderState, 
     AppState *app, 
+    Stats *stats,
     Material material,
     vec3 position,
     vec3 scale,
@@ -158,7 +159,7 @@ int scene_createLight(
         app->lights[app->lightsCount].lightSpaceMatrixIndex[0] = app->lightsCount;
     
         // Add shadow texture
-        app->lights[app->lightsCount].shadowTexture = depthshadow_createDepthTexture(renderState);
+        app->lights[app->lightsCount].shadowTexture = depthshadow_createDepthTexture(renderState,stats);
 
     }
     

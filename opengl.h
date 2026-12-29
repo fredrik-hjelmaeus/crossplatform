@@ -35,7 +35,7 @@ void setupPoints(GLfloat* positions,int numPoints, GpuData* buffer);
 
 // Shadow maps
 void depthshadow_createFrameBuffer(GpuData* buffer);
-GLuint depthshadow_createDepthTexture(RenderState *renderState);
+GLuint depthshadow_createDepthTexture(RenderState *renderState,Stats *stats);
 void depthshadow_createDepthCubemap(RenderState *renderState);
 void depthshadow_setViewportForDepthMapShadowRender(RenderState *renderState, View view);
 void depthshadow_configureFrameBuffer(GpuData* buffer, GLenum textureTarget, GLuint depthMap);
@@ -45,5 +45,5 @@ void depthshadow_configureFrameBuffer(GpuData* buffer, GLenum textureTarget, GLu
  * buffer is font gpu data
  */
 void setFontProjection(GpuData *buffer,View view);
-void renderShadows(RenderState *renderState, AppState *app);
+void renderShadows(RenderState *renderState, AppState *app, Stats *stats);
 #endif // End of the OPENGL_H definition

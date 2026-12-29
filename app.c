@@ -85,7 +85,8 @@ static void displayFps(AppState *app, Uint32 ticks){
     app->prevTick = ticks/1000;
 }
 
-void update(InputState *inputState, RenderState *renderState, AppState *app){
+void update(InputState *inputState, RenderState *renderState, AppState *app,Stats *stats)
+{
 
     // Time 
     Uint32 ticks = getTicks();
@@ -161,7 +162,7 @@ void initProgram(AppState *app){
     initECS(app);
 }
 
-void appInit(AppState *app, RenderState *renderState){
+void appInit(AppState *app, RenderState *renderState,Stats *stats){
     // Initialize Memory Arenas
     arena_initMemory(&app->assetArena, ASSET_MEMORY_SIZE * sizeof(Vertex));
     arena_initMemory(&app->uiArena, UI_MEMORY_SIZE * sizeof(char));
@@ -202,7 +203,7 @@ void appInit(AppState *app, RenderState *renderState){
     tests_events();
     return 0; */
 
-    scene_init(renderState, app);
+    scene_init(renderState, app, stats);
     
     app->last_frame_time = getTicks();
 }

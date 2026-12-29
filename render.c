@@ -1,4 +1,5 @@
 #include "render.h"
+#include "stats.h"
 #include "app.h"
 #include "opengl.h"
 #include "ecs.h"
@@ -24,7 +25,6 @@ RenderState renderDefaults(void) {
     .culling=false,
     .drawCallsCounter=0,
     .debugDrawCalls=false,
-    .meshDrawCalls=0,
 
     .blinnMode=false,
     .gamma=false,
@@ -42,12 +42,12 @@ RenderState renderDefaults(void) {
     };
 }
 
-void render(RenderState *renderState, AppState *app){
+void render(RenderState *renderState, AppState *app,Stats *stats){
 
-    renderState->meshDrawCalls = 0;
-    renderState->uiMeshDrawCalls = 0;
-    renderState->textDrawCalls = 0;
-    renderState->shadowDrawCalls = 0;
+    stats->frame.meshDrawCalls = 0;
+    stats->frame.uiMeshDrawCalls = 0;
+    stats->frame.textDrawCalls = 0;
+    stats->frame.shadowDrawCalls = 0;
 
     // Start timer
     static Measurement measurement = { .name = "render" };
@@ -101,7 +101,7 @@ void render(RenderState *renderState, AppState *app){
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, renderState->depthMapBuffer.FBO);
     
     glEnable(GL_DEPTH_TEST);
-    renderShadows(renderState, app);
+    renderShadows(renderState, app, stats);
 
     // Enable color buffer writes again
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -125,7 +125,7 @@ void render(RenderState *renderState, AppState *app){
                         app->views.main.camera,
                         app->entities[i].materialComponent
                     );
-                    renderState->meshDrawCalls++;
+                    stats->frame.meshDrawCalls++;
                    }
                     
                 }
@@ -185,13 +185,13 @@ void render(RenderState *renderState, AppState *app){
                                 if(app->entities[i].tag == BOUNDING_BOX){
                                     renderMesh(renderState, app, app->entities[i].meshComponent->gpuData,app->entities[i].transformComponent,app->views.ui.camera, app->entities[i].materialComponent);
 
-                                    renderState->uiMeshDrawCalls++;
+                                    stats->frame.uiMeshDrawCalls++;
                                 }
                             }else {
                                 if(app->entities[i].uiComponent->active == 1 && app->entities[i].tag != BOUNDING_BOX){
                                     renderMesh(renderState, app, app->entities[i].meshComponent->gpuData,app->entities[i].transformComponent,app->views.ui.camera, app->entities[i].materialComponent);
 
-                                    renderState->uiMeshDrawCalls++;
+                                    stats->frame.uiMeshDrawCalls++;
                                 }
                             }
                 }
@@ -232,7 +232,7 @@ void render(RenderState *renderState, AppState *app){
                                 app->textColor
                             ); 
 
-                            renderState->textDrawCalls++;
+                            stats->frame.textDrawCalls++;
                         }
                     }
             }
@@ -250,13 +250,13 @@ void render(RenderState *renderState, AppState *app){
     swapWindow(app);
     measureEnd(app, &swapMeasurement);
 
-    showMeshDrawCalls(renderState,app);
-    showUiMeshDrawCalls(renderState,app);
-    showTextDrawCalls(renderState,app);
-    showShadowDrawCalls(renderState,app);
+    showMeshDrawCalls(stats,app);
+    showUiMeshDrawCalls(stats,app);
+    showTextDrawCalls(stats,app);
+    showShadowDrawCalls(stats,app);
 }
 
-void showMeshDrawCalls(RenderState *renderState,AppState *app)
+void showMeshDrawCalls(Stats *stats,AppState *app)
 {
     static double drawCallsElapsedSeconds = 0.0;
 
@@ -264,12 +264,12 @@ void showMeshDrawCalls(RenderState *renderState,AppState *app)
 
     if(drawCallsElapsedSeconds >= 1.0)
     {
-        printf("3D mesh draw calls: %u\n", renderState->meshDrawCalls);
+        printf("3D mesh draw calls: %u\n", stats->frame.meshDrawCalls);
         drawCallsElapsedSeconds = 0.0;
     }
 }
 
-void showUiMeshDrawCalls(RenderState *renderState,AppState *app)
+void showUiMeshDrawCalls(Stats *stats,AppState *app)
 {
     static double drawCallsElapsedSeconds = 0.0;
 
@@ -277,12 +277,12 @@ void showUiMeshDrawCalls(RenderState *renderState,AppState *app)
 
     if(drawCallsElapsedSeconds >= 1.0)
     {
-        printf("UI mesh draw calls: %u\n", renderState->uiMeshDrawCalls);
+        printf("UI mesh draw calls: %u\n", stats->frame.uiMeshDrawCalls);
         drawCallsElapsedSeconds = 0.0;
     }
 }
 
-void showTextDrawCalls(RenderState *renderState,AppState *app)
+void showTextDrawCalls(Stats *stats,AppState *app)
 {
     static double drawCallsElapsedSeconds = 0.0;
 
@@ -290,12 +290,12 @@ void showTextDrawCalls(RenderState *renderState,AppState *app)
 
     if(drawCallsElapsedSeconds >= 1.0)
     {
-        printf("text draw calls: %u\n", renderState->textDrawCalls);
+        printf("text draw calls: %u\n", stats->frame.textDrawCalls);
         drawCallsElapsedSeconds = 0.0;
     }
 }
 
-void showShadowDrawCalls(RenderState *renderState,AppState *app)
+void showShadowDrawCalls(Stats *stats,AppState *app)
 {
     static double drawCallsElapsedSeconds = 0.0;
 
@@ -303,7 +303,7 @@ void showShadowDrawCalls(RenderState *renderState,AppState *app)
 
     if(drawCallsElapsedSeconds >= 1.0)
     {
-        printf("shadow draw calls: %u\n", renderState->shadowDrawCalls);
+        printf("shadow draw calls: %u\n", stats->frame.shadowDrawCalls);
         drawCallsElapsedSeconds = 0.0;
     }
 }

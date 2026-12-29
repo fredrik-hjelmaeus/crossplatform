@@ -2,7 +2,7 @@
 #define SCENE_H
 
 typedef struct RenderState RenderState;
-
+typedef struct Stats Stats;
 typedef struct AppState AppState;
 
 typedef enum {
@@ -13,7 +13,7 @@ typedef enum {
 } SceneMode;
 
 void scene_changeMode(SceneMode mode,AppState *app);
-void scene_init(RenderState *renderState, AppState *app);
+void scene_init(RenderState *renderState, AppState *app,Stats *stats);
 
 void randomizeSceneAmbientColor(AppState *app);
 

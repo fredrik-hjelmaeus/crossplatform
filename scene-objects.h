@@ -24,6 +24,7 @@ void scene_createObject(AppState *app, ObjData* obj,vec3 position,vec3 scale,vec
 int scene_createLight(
   RenderState *renderState, 
   AppState *app, 
+  Stats *stats,
   Material material,
   vec3 position,
   vec3 scale,

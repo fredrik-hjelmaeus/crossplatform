@@ -10,6 +10,7 @@
 #include "text.h"
 #include "camera.h"
 #include "scene-objects.h"
+#include "stats.h"
 
 void scene_changeMode(SceneMode mode,AppState *app){
   app->currentSceneMode = mode;
@@ -22,7 +23,7 @@ void scene_changeMode(SceneMode mode,AppState *app){
  * 3d objects put into main viewport will be in an 3d-enviroment and treated normally.
  * objects created in the ui viewport will be in a 2d-environment and act more like a web ui element.
 */
-void scene_init(RenderState *renderState, AppState *app){
+void scene_init(RenderState *renderState, AppState *app,Stats *stats){
 
    // Camera setup
    Camera* uiCamera = initCamera();
@@ -54,7 +55,7 @@ void scene_init(RenderState *renderState, AppState *app){
     // Depth buffer
     depthshadow_createFrameBuffer(&renderState->depthMapBuffer);
     // Depth texture
-    renderState->depthMap = depthshadow_createDepthTexture(renderState);
+    //renderState->depthMap = depthshadow_createDepthTexture(renderState);
     //depthshadow_createDepthCubemap();
   //  depthshadow_configureFrameBuffer(&renderState->depthMapBuffer);
     //depthshadow_configureCubeMapFrameBuffer(&renderState->depthMapBuffer);
@@ -124,6 +125,7 @@ void scene_init(RenderState *renderState, AppState *app){
     scene_createLight(
       renderState, 
       app, 
+      stats,
       lightMaterial,
       (vec3){5.0f,5.0f, 0.0f}, // Pos
       (vec3){1.0f, 1.0f, 1.0f}, // Scale
@@ -134,6 +136,7 @@ void scene_init(RenderState *renderState, AppState *app){
     scene_createLight(
       renderState, 
       app, 
+      stats,
       lightMaterial,
       (vec3){5.0f,5.0f, 0.0f}, // Pos
       (vec3){1.0f, 1.0f, 1.0f}, // Scale
